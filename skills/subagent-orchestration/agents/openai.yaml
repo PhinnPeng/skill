@@ -1,0 +1,5 @@
+interface:
+  display_name: "Subagent Orchestration"
+  short_description: "主工作流调度：无冲突任务并发，冲突与依赖任务串行"
+policy:
+  allow_implicit_invocation: true
