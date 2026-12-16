@@ -3,7 +3,7 @@ name: subagent-orchestration
 description: 主工作流作为调度者，通过新鲜上下文子代理、指针式简报、产物落文件与短契约回报保持主上下文干净；同时按依赖、写入范围与共享资源判定冲突，把无冲突任务分层并发派发（上限 5），冲突或有依赖的任务串行，并统一验收、集成与上报。Use when coordinating multiple subagents, keeping the main context clean, dispatching parallel work, decomposing a goal into independent tasks, or checking whether tasks conflict.
 metadata:
   author: phinnpeng
-  version: "1.2"
+  version: "1.3"
 ---
 
 # Subagent Orchestration
@@ -47,7 +47,25 @@ Task Progress:
 | 验收标准 | 可客观核对的完成条件 + 验证命令 |
 | 产物位置 | 落盘路径或回报位置 |
 
-**调度台账**：主代理用轻量写落到固定文件（如 `.opencode/schedules/<slug>.md`，不提交），记录 ID、状态、依赖、写入范围、共享资源、owner/sessionID、产物、验收结果、阻塞原因/已尝试方案；每次派发、验收、解锁时更新。上下文压缩或续跑时以台账 + git 状态恢复，不重派已完成任务。
+**任务存储目录（固定）**：调度台账、简报、报告与验证输出统一存到**项目根目录** `.opencode/tasks/<slug>/`：
+
+| 路径 | 内容 | 写入者 |
+|------|------|--------|
+| `ledger.md` | 调度台账：ID、状态、依赖、写入范围、共享资源、owner/sessionID、产物、验收结果、阻塞原因/已尝试方案 | 主代理 |
+| `briefs/<task-id>.md` | 子代理简报 | 主代理 |
+| `reports/<task-id>.md` | 子代理完整报告 | 对应子代理 |
+| `verify/<task-id>.log` | 验证命令输出（可选） | 主代理/子代理 |
+
+每次派发、验收、解锁时更新台账；上下文压缩或续跑时以台账 + git 状态恢复，不重派已完成任务。
+
+**gitignore 检查（派发前）**：项目若是 git 仓库，主代理先运行 `git check-ignore -q .opencode/tasks/`：
+
+- 已忽略：继续。
+- 未忽略：在项目根 `.gitignore` 补上 `.opencode/tasks/`（没有 `.gitignore` 则创建），再用 `git check-ignore -v .opencode/tasks/` 复核；若 `.gitignore` 本身受版本控制，该改动需在交付中说明/提交。
+- 无法改 `.gitignore` 时，用 `.git/info/exclude` 写入 `.opencode/tasks/` 兜底并在汇报中注明。
+- 确认任务文件不出现在 `git status` 中；若 `.opencode/tasks/` 已被跟踪，先停止并移出版本控制再派发。
+
+这些调度文件不入库、不作为交付物；主代理对它们的写入属于允许的轻量写。
 
 粒度是「一个子代理一轮可完成」。不要为并行制造碎片任务：并行成倍耗 token，多数工作流从 3–5 个并发起步更稳。
 
@@ -92,7 +110,7 @@ Task Progress:
 - **专属写入范围**与禁止触碰范围；声明「范围外需要改动时停下回报，不得擅自修改」。
 - 声明「**你不得再派发子代理**（包括 reviewer、helper），审查与集成由调度者另派」。
 - 验收标准与验证命令。
-- 产物路径与**短契约**回报：状态 `DONE` | `DONE_WITH_CONCERNS` | `NEEDS_CONTEXT` | `BLOCKED`、改动/产物路径、单行验证摘要、遗留问题、完整报告路径。完整报告落文件，不要只回长散文。
+- 产物路径与**短契约**回报（报告写 `reports/<task-id>.md`，简报存 `briefs/<task-id>.md`）：状态 `DONE` | `DONE_WITH_CONCERNS` | `NEEDS_CONTEXT` | `BLOCKED`、改动/产物路径、单行验证摘要、遗留问题、完整报告路径。完整报告落文件，不要只回长散文。
 - 一个子代理只执行一次；返工换新子代理，并附上台账/简报/报告路径避免重新摸索。
 
 ### 6. 验收、集成与汇总
@@ -133,4 +151,5 @@ Task Progress:
 - **写入范围互斥**：单文件单写者，专属写入范围与禁止触碰范围写进简报。
 - **先验收再解锁**：不轻信自述，不把未验收产物当下一批的输入。
 - **失败换新代理**：返工不带历史包袱，阻塞必须上报。
-- **台账优先于记忆**：派发、验收、解锁都落台账；续跑以台账 + git 状态为准。
+- **台账优先于记忆**：派发、验收、解锁都落 `.opencode/tasks/<slug>/`；续跑以台账 + git 状态为准。
+- **任务文件不入库**：统一存项目根目录 `.opencode/tasks/`，派发前检查并补 `.gitignore` 忽略规则，复核未忽略前不得派发。
