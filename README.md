@@ -19,7 +19,7 @@ PhinnPeng 的 Agent Skill 技能库：多代理调度——主工作流保持干
 
 | 技能 | 用途 | 版本 |
 |------|------|------|
-| [subagent-orchestration](skills/subagent-orchestration/SKILL.md) | 主工作流作为调度者：拆解任务图，按依赖、写入范围与共享资源判冲突，无冲突任务并发派发（上限 5），冲突或依赖任务串行；子代理新鲜上下文、产物落文件、短契约回报，主上下文只保留调度信息 | 1.3 |
+| [subagent-orchestration](skills/subagent-orchestration/SKILL.md) | 主工作流作为调度者：拆解任务图，按依赖、写入范围与共享资源判冲突，无冲突任务并发派发（上限 5），冲突或依赖任务串行；子代理新鲜上下文、产物落文件、短契约回报，主上下文只保留调度信息 | 1.4 |
 
 ## 两大目标与保障机制
 
@@ -32,7 +32,7 @@ PhinnPeng 的 Agent Skill 技能库：多代理调度——主工作流保持干
 | 指针式简报 | 简报给文件/事项路径与事实边界，不粘贴大段对话或整份计划 |
 | 产物落文件 | 子代理完整报告写入文件，只回短契约：状态、改动/产物路径、单行验证摘要、遗留问题、报告路径 |
 | 按需读取 | 主代理只读摘要、台账与验证命令输出，不把子代理长报告整篇灌入上下文 |
-| 台账恢复 | 调度台账与任务产物落项目根目录 `.opencode/tasks/<slug>/`；上下文压缩或续跑时以台账 + git 状态为准，不重派已完成任务 |
+| 台账恢复 | 调度台账与任务产物落项目根 `.agent/tasks/<skill-name>/<YYYYMMDD>-<slug>/`；上下文压缩或续跑时以台账 + git 状态为准，不重派已完成任务 |
 
 ### 2. 并发执行且无冲突
 
@@ -48,20 +48,32 @@ PhinnPeng 的 Agent Skill 技能库：多代理调度——主工作流保持干
 | worker 不再派发 | 子代理不得自行派 review/helper，审查与集成由调度者另派；平台层可用权限白名单或 `subagent_depth` 兜底 |
 | 失败熔断 | 短契约状态枚举 `DONE / DONE_WITH_CONCERNS / NEEDS_CONTEXT / BLOCKED`；返工换新子代理，重派一次仍失败则标阻塞上报 |
 
-### 3. 任务存储与忽略约束
+### 3. 任务存储与忽略约定（通用 Agent 约定，非官方规范）
 
-- 任务存储固定目录：**项目根目录 `.opencode/tasks/<slug>/`**（`ledger.md`、`briefs/`、`reports/`、`verify/`）。
-- 派发前检查：项目若为 git 仓库，确认 `.gitignore` 已忽略 `.opencode/tasks/`（`git check-ignore -q .opencode/tasks/`）；未忽略则补入项目根 `.gitignore` 并复核；任务文件不得进入版本库。
+```text
+<项目根>/.agent/tasks/<skill-name>/          # 按技能隔离；.agent 为中性社区命名
+├── .gitignore                               # 内容为 *，仅自忽略本技能任务目录
+└── <YYYYMMDD>-<slug>/                       # 同日同名追加 -2、-3
+    ├── ledger.md
+    ├── briefs/<task-id>.md
+    ├── reports/<task-id>.md
+    └── verify/<task-id>.log
+```
+
+- **项目根**：git 仓库取 `git rev-parse --show-toplevel`，非 git 项目用当前工作目录；用户显式指定目录时直接作为当前技能任务根。
+- **按技能隔离**：`<skill-name>` 取技能 frontmatter 的 `name`，不同技能互不覆盖。
+- **忽略范围**：只忽略当前技能自己的任务根（`.agent/tasks/<skill-name>/` 或显式指定的任务根），不忽略整个 `.agent/`，不修改其他技能的目录。派发前执行 `git check-ignore -q <任务根>`；未忽略则在任务根写 `.gitignore`（内容 `*`）并在项目根 `.gitignore` 追加该目录相对路径；不可写时用 `.git/info/exclude` 兜底并在汇报中注明。
+- **不自动清理**：任务结束保留目录并在汇报中给出路径，由用户清理。
 
 ## 使用方式
 
 把技能目录复制到代理的技能目录，例如：
 
 ```powershell
-# OpenCode / 通用 Agent Skills 目录
+# 用户级通用 Agent Skills 目录
 Copy-Item -Recurse .\skills\subagent-orchestration "$HOME\.agents\skills\subagent-orchestration"
-# 或 OpenCode 项目级目录
-Copy-Item -Recurse .\skills\subagent-orchestration ".<project>\.opencode\skills\subagent-orchestration"
+# 或项目级 Agent Skills 目录
+Copy-Item -Recurse .\skills\subagent-orchestration "<project>\.agents\skills\subagent-orchestration"
 ```
 
 技能只在需要时加载；`SKILL.md` 的 frontmatter `description` 决定何时触发。也可在对话中直接 `@subagent-orchestration` 或点名技能名。
