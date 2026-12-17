@@ -1,0 +1,5 @@
+interface:
+  display_name: "Subagent Orchestration"
+  short_description: "主工作流调度：上下文干净 + 无冲突并发"
+policy:
+  allow_implicit_invocation: false
