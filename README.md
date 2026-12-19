@@ -10,7 +10,7 @@ PhinnPeng 的通用 Agent Skill 技能库：多代理调度——主工作流保
 ├── LICENSE
 ├── scripts/check-skills.mjs          # 校验 frontmatter + 手动调用元数据同步
 └── skills/
-    └── subagent-orchestration/
+    └── agent-orch/
         ├── SKILL.md                  # 精简操作入口（仅手动调用）
         ├── agents/openai.yaml        # Codex 手动调用策略（非通用规范）
         ├── references/
@@ -25,7 +25,7 @@ PhinnPeng 的通用 Agent Skill 技能库：多代理调度——主工作流保
 
 | 技能 | 用途 | 版本 |
 |------|------|------|
-| [subagent-orchestration](skills/subagent-orchestration/SKILL.md) | 主工作流作为调度者：拆解任务图，按依赖、写入范围与共享资源判冲突，无冲突任务并发派发（上限 5），冲突或依赖任务串行；子代理新鲜上下文、产物落文件、短契约回报，主上下文只保留调度信息 | 2.0.0 |
+| [agent-orch](skills/agent-orch/SKILL.md) | 主工作流作为调度者：拆解任务图，按依赖、写入范围与共享资源判冲突，无冲突任务并发派发（上限 5），冲突或依赖任务串行；子代理新鲜上下文、产物落文件、短契约回报，主上下文只保留调度信息 | 2.0.0 |
 
 ## 必须手动调用（仅手动生效）
 
@@ -36,7 +36,7 @@ PhinnPeng 的通用 Agent Skill 技能库：多代理调度——主工作流保
 | Claude Code / OpenCode | `SKILL.md` frontmatter | `disable-model-invocation: true` |
 | Codex | `agents/openai.yaml` | `policy.allow_implicit_invocation: false` |
 
-- 调用方式：用户显式 `@subagent-orchestration`、平台技能选择器，或命令入口点名技能。
+- 调用方式：用户显式 `@agent-orch`、平台技能选择器，或命令入口点名技能。
 - 两者必须同步；`scripts/check-skills.mjs` 会校验所有技能都是手动调用并已同步（提交前本地运行；可接入 CI）。
 - 注意：部分宿主会把手动技能从“模型可见技能列表”隐藏，模型可能误报未安装；显式调用仍有效。
 - 手动技能的 `description` 面向人（用途说明），不写 `Use when...` 触发短语。
@@ -108,12 +108,12 @@ node scripts/orchestrator.mjs report --task-dir <dir> [--out summary.md]
 
 ```powershell
 # 用户级通用 Agent Skills 目录
-Copy-Item -Recurse .\skills\subagent-orchestration "$HOME\.agents\skills\subagent-orchestration"
+Copy-Item -Recurse .\skills\agent-orch "$HOME\.agents\skills\agent-orch"
 # 或项目级 Agent Skills 目录
-Copy-Item -Recurse .\skills\subagent-orchestration "<project>\.agents\skills\subagent-orchestration"
+Copy-Item -Recurse .\skills\agent-orch "<project>\.agents\skills\agent-orch"
 ```
 
-然后手动调用技能（如 `@subagent-orchestration`）。技能加载后按其流程运行 `scripts/orchestrator.mjs`；完整 CLI 与 schema 见技能的 `references/scripts.md`。
+然后手动调用技能（如 `@agent-orch`）。技能加载后按其流程运行 `scripts/orchestrator.mjs`；完整 CLI 与 schema 见技能的 `references/scripts.md`。
 
 ## 新增技能规范
 

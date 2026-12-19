@@ -36,14 +36,14 @@
 创建任务目录、忽略规则与 `ledger.json` 骨架。幂等：同参数重复调用会创建带 `-2` 后缀的新任务目录。
 
 ```bash
-node scripts/orchestrator.mjs init --slug fix-login [--skill subagent-orchestration] \
+node scripts/orchestrator.mjs init --slug fix-login [--skill agent-orch] \
   [--task-root <dir>] [--project-root <dir>] [--date YYYYMMDD]
 ```
 
 | 选项 | 说明 |
 |------|------|
 | `--slug` | 必填，kebab-case 任务短名（`a-z0-9` 与单个 `-`），最长 64 |
-| `--skill` | 技能名，默认取 `subagent-orchestration`；其他技能调用本脚本时传自己的 `name` |
+| `--skill` | 技能名，默认取 `agent-orch`；其他技能调用本脚本时传自己的 `name` |
 | `--task-root` | 显式指定当前技能任务根（不再拼 `.agent/tasks/<skill>`） |
 | `--project-root` | 覆盖默认项目根检测 |
 | `--date` | 覆盖日期（`YYYYMMDD`，测试/补录用） |
@@ -54,10 +54,10 @@ node scripts/orchestrator.mjs init --slug fix-login [--skill subagent-orchestrat
 {
   "ok": true,
   "command": "init",
-  "skill": "subagent-orchestration",
+  "skill": "agent-orch",
   "slug": "fix-login",
-  "task_root": ".../.agent/tasks/subagent-orchestration",
-  "task_dir": ".../.agent/tasks/subagent-orchestration/20261217-fix-login",
+  "task_root": ".../.agent/tasks/agent-orch",
+  "task_dir": ".../.agent/tasks/agent-orch/20261217-fix-login",
   "task_dir_name": "20261217-fix-login",
   "files": {
     "ledger": ".../ledger.json",
@@ -68,9 +68,9 @@ node scripts/orchestrator.mjs init --slug fix-login [--skill subagent-orchestrat
   "git": {
     "is_repo": true,
     "ignored": true,
-    "ignored_by": ".gitignore:5:.agent/tasks/subagent-orchestration/",
+    "ignored_by": ".gitignore:5:.agent/tasks/agent-orch/",
     "tracked": false,
-    "root_gitignore": { "changed": true, "target": "project-gitignore", "entry": ".agent/tasks/subagent-orchestration/" }
+    "root_gitignore": { "changed": true, "target": "project-gitignore", "entry": ".agent/tasks/agent-orch/" }
   },
   "next_actions": ["..."]
 }
@@ -164,7 +164,7 @@ node scripts/orchestrator.mjs report --task-dir <taskDir> [--out summary.md]
 ```json
 {
   "schema_version": 1,
-  "skill": "subagent-orchestration",
+  "skill": "agent-orch",
   "slug": "fix-login",
   "date": "20261217",
   "created_at": "2026-12-17T00:00:00.000Z",

@@ -2,4 +2,4 @@
 Thumbs.db
 *.tmp
 .skills-manager.lock
-.agent/tasks/subagent-orchestration/
+.agent/tasks/agent-orch/

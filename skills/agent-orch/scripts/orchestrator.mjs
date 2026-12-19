@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Subagent Orchestration task ledger / ignore / preflight / report helper.
+// Agent Orch task ledger / ignore / preflight / report helper.
 // Zero third-party dependencies. Requires Node.js >= 18.
 
 import fs from 'node:fs';
@@ -7,7 +7,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { spawnSync } from 'node:child_process';
 
-const DEFAULT_SKILL = 'subagent-orchestration';
+const DEFAULT_SKILL = 'agent-orch';
 const SCHEMA_VERSION = 1;
 const MAX_BATCH = 5;
 const STATUSES = ['pending', 'in_progress', 'done', 'done_with_concerns', 'needs_context', 'blocked'];

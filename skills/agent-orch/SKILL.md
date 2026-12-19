@@ -1,5 +1,5 @@
 ---
-name: subagent-orchestration
+name: agent-orch
 description: 多代理编排技能（仅手动触发）：主工作流保持干净上下文，按依赖、写入范围与共享资源规避冲突，并发派发子代理并统一验收汇总。当你需要拆解多个任务并发调度子代理时手动调用。
 metadata:
   author: phinnpeng
@@ -7,7 +7,7 @@ metadata:
 disable-model-invocation: true
 ---
 
-# Subagent Orchestration
+# Agent Orch
 
 ## 目标
 
@@ -22,7 +22,7 @@ disable-model-invocation: true
 
 **不适用**：只有一个明确交付物的简单任务；需要用户本人确认的决策（由主代理确认，不派子代理）。
 
-**手动调用**：本技能已设置 `disable-model-invocation: true`，并同步 `agents/openai.yaml` 的 `policy.allow_implicit_invocation: false`；只有用户显式点名 / `@subagent-orchestration` / 平台技能选择器才会加载，不随普通任务自动触发。
+**手动调用**：本技能已设置 `disable-model-invocation: true`，并同步 `agents/openai.yaml` 的 `policy.allow_implicit_invocation: false`；只有用户显式点名 / `@agent-orch` / 平台技能选择器才会加载，不随普通任务自动触发。
 
 ## 硬约束
 
@@ -39,7 +39,7 @@ disable-model-invocation: true
 
 1. **初始化任务目录**
    ```bash
-   node scripts/orchestrator.mjs init --slug <kebab-slug> [--task-root <dir>] [--skill subagent-orchestration]
+   node scripts/orchestrator.mjs init --slug <kebab-slug> [--task-root <dir>] [--skill agent-orch]
    ```
    从 JSON 读取 `task_dir`。默认根为 `<项目根>/.agent/tasks/<skill>/<YYYYMMDD>-<slug>/`；`init` 同时创建目录、`ledger.json` 与只针对当前技能任务根的忽略规则（项目根 `.gitignore` + 任务根自忽略 `.gitignore`）。
 
