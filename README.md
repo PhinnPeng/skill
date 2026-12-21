@@ -25,7 +25,7 @@ PhinnPeng 的通用 Agent Skill 技能库：多代理调度——主工作流保
 
 | 技能 | 用途 | 版本 |
 |------|------|------|
-| [agent-orch](skills/agent-orch/SKILL.md) | 主工作流作为调度者：拆解任务图，按依赖、写入范围与共享资源判冲突，无冲突任务滚动并发派发（上限 5，任一任务验收后立即补位），冲突或依赖任务串行；子代理新鲜上下文、产物落文件、短契约回报，主上下文只保留调度信息 | 2.1.0 |
+| [agent-orch](skills/agent-orch/SKILL.md) | 主工作流作为调度者：拆解任务图，按依赖、写入范围与共享资源判冲突，无冲突任务滚动并发派发（上限 5，任一任务验收后立即补位），冲突或依赖任务串行；子代理新鲜上下文、产物落文件、短契约回报，主上下文只保留调度信息 | 2.1.1 |
 
 ## 必须手动调用（仅手动生效）
 
@@ -125,7 +125,7 @@ Copy-Item -Recurse .\skills\agent-orch "<project>\.agents\skills\agent-orch"
 1. 目录：`skills/<kebab-case-name>/SKILL.md`；`SKILL.md` 保持精简，细则放 `references/`，机械操作放 `scripts/`。
 2. Frontmatter 必填 `name`（与目录名一致）、`description`（面向人）、`disable-model-invocation: true`。
 3. 同步 `agents/openai.yaml`：`policy.allow_implicit_invocation: false`，并填写 `interface.display_name` / `short_description`。
-4. `SKILL.md` 固定结构：`标题 → 目标 → 何时使用（含不适用）→ 硬约束 → 工作流程（含脚本命令）→ 简报/短契约 → 失败处理 → 原则`。
+4. `SKILL.md` 固定结构：`标题 → 目的 → 何时使用（含不适用）→ 前置条件 → 硬约束 → Instructions（工作流程）→ 可用脚本 → Examples（使用示例）→ 简报/短契约 → 失败处理 → 原则 → 已知限制 → 故障排查 → 参考`。
 5. 脚本约定：Node ESM `.mjs`、Node ≥ 18、零第三方依赖、stdout JSON、stderr 简短说明、退出码 `0/1/2`、失败不静默退回。
 6. 提交前运行 `node scripts/check-skills.mjs`。
 

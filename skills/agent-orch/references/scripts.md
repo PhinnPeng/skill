@@ -117,7 +117,7 @@ node scripts/orchestrator.mjs ledger upsert-task --task-dir <taskDir> --input <t
   "forbidden": ["src/auth/index.ts"],
   "shared_resources": [],
   "acceptance": "登录成功返回 200，失败返回 401；测试通过",
-  "verify_commands": ["npx prettier --check src/auth/login.ts", "npm test -- tests/auth/login.test.ts"],
+  "verify_commands": ["npx prettier@3.9.10 --check src/auth/login.ts", "npm test -- tests/auth/login.test.ts"],
   "session_id": null,
   "retries": 0,
   "blocker": null,
@@ -128,7 +128,7 @@ node scripts/orchestrator.mjs ledger upsert-task --task-dir <taskDir> --input <t
 - 默认值：`status: "pending"`、`depends_on: []`、`write_scope: []`、`forbidden: []`、`shared_resources: []`、`acceptance: ""`、`verify_commands: []`、`session_id: null`、`retries: 0`、`blocker: null`、`artifacts: []`。
 - `status` 枚举：`pending` / `in_progress` / `done` / `done_with_concerns` / `needs_context` / `blocked`。
 - 派发前先 `upsert-task` 置 `status: "in_progress"`（`session_id: null`），调用返回后再补 `session_id`；调用被平台中断/aborted 时先查台账 `in_progress` 任务、`reports/` 与已有子会话/后台结果，确认未运行后再重派。
-- `verify_commands` 至少一项针对改动语言的快速格式/静态检查（如 `npx prettier --check <改动文件>` 或仓库 format gate），不能只有目标单测。
+- `verify_commands` 至少一项针对改动语言的快速格式/静态检查（如 `npx prettier@3.9.10 --check <改动文件>` 或仓库 format gate），不能只有目标单测。
 - `write_scope` / `forbidden` 必须是项目内相对路径（禁止绝对路径与 `..`）；`*.` 通配可用于 `write_scope`，冲突检测采用保守前缀。
 - `shared_resources` 会被规范化为去空白小写；同一 token 视为冲突（如 `worktree:comment-followup`、`port:5173`、`db:test`、`manifest:package.json`）。不要给本可并行的任务统一挂同一个 worktree 令牌。
 - 每次 `upsert-task` 会删除 `preflight` 字段（标记调度结果过期），之后必须重跑 `preflight`。新增任务时允许先写 `depends_on` 指向稍后添加的任务；引用是否存在、依赖是否成环由 `ledger validate` 与 `preflight` 统一校验。

@@ -3,13 +3,14 @@ name: agent-orch
 description: 多代理编排技能（仅手动触发）：主工作流保持干净上下文，按依赖、写入范围与共享资源规避冲突，滚动并发派发子代理并统一验收汇总。当你需要拆解多个任务并发调度子代理时手动调用。
 metadata:
   author: phinnpeng
-  version: "2.1.0"
+  version: "2.1.1"
+  tags: [multi-agent, orchestration, concurrency, task-ledger]
 disable-model-invocation: true
 ---
 
 # Agent Orch
 
-## 目标
+## 目的
 
 1. **主代理上下文干净、无污染**：主代理只保留调度信息；调查、实现、排查、大量分析交子代理，产物落文件，只回短契约。
 2. **并发执行、无冲突**：在无依赖、写入范围不相交、不争用独占资源的前提下滚动并发推进（上限 5），不用批次屏障人为串行。
@@ -24,6 +25,13 @@ disable-model-invocation: true
 
 **手动调用**：本技能已设置 `disable-model-invocation: true`，并同步 `agents/openai.yaml` 的 `policy.allow_implicit_invocation: false`；只有用户显式点名 / `@agent-orch` / 平台技能选择器才会加载，不随普通任务自动触发。
 
+## 前置条件
+
+- Node.js ≥ 18（运行 `scripts/orchestrator.mjs`，零第三方依赖）。
+- `git` 可执行文件在 PATH 中（用于定位项目根、设置 `.git/info/exclude` 与校验忽略规则）；非 git 目录仅限 `--task-root` 逃生口。
+- 宿主支持并发子代理调用（同一消息/同一 `execute` 中并行 `subagent`），且允许写入当前工作区的 `.agent/agent-orch/`。
+- 不需要 API key 或外部服务；子代理的验证命令按项目自身环境准备。
+
 ## 硬约束
 
 - 主代理只做规划、判冲突、派发、只读检查、验收、汇总；调查、实现、修复、跨文件分析交子代理。允许轻量写：任务目录内台账/简报/输入载荷/验证日志/辅助脚本；交付物修改交子代理。
@@ -36,7 +44,7 @@ disable-model-invocation: true
 - **任务目录约定**：默认 `<项目根>/.agent/<skill>/<YYYYMMDD>-<slug>/`（本技能为 `<项目根>/.agent/agent-orch/<YYYYMMDD>-<slug>/`）；在 git worktree 中项目根取当前 worktree 根，任务目录仍位于该 worktree 下的 `.agent/agent-orch/`。忽略规则默认写入 `.git/info/exclude`，不修改项目 `.gitignore`。任务目录根只允许 `ledger.json` 与可选 `summary.md`；子目录固定为 `briefs/`、`reports/`、`verify/`、`inputs/`，可选 `scripts/`。
 - 任务根若在 git 仓库内，`init` 校验忽略规则失败（已被跟踪/未忽略）时立即停止，不得派发。
 
-## 工作流程
+## Instructions（工作流程）
 
 以下命令在技能目录下执行（`scripts/orchestrator.mjs`、`references/` 相对 `SKILL.md` 所在目录；`<taskDir>` 为 `init` 返回的 `task_dir`）。脚本要求 Node ≥ 18，stdout 恒为 JSON。
 
@@ -51,7 +59,7 @@ disable-model-invocation: true
    ```bash
    node scripts/orchestrator.mjs ledger upsert-task --task-dir <taskDir> --input <taskDir>/inputs/T1.json
    ```
-   状态更新用同一命令的**部分字段**（如 `{"id":"T1","status":"in_progress","session_id":"ses_...","retries":1,"blocker":"..."}`）。`verify_commands` 至少包含一项针对改动语言的快速格式/静态检查（如 `npx prettier --check <改动文件>` 或仓库 format gate），不能只有目标单测。每次写入都会使 `preflight` 过期。
+   状态更新用同一命令的**部分字段**（如 `{"id":"T1","status":"in_progress","session_id":"ses_...","retries":1,"blocker":"..."}`）。`verify_commands` 至少包含一项针对改动语言的快速格式/静态检查（如 `npx prettier@3.9.10 --check <改动文件>` 或仓库 format gate），不能只有目标单测。每次写入都会使 `preflight` 过期。
 
 3. **冲突预检与并发提示**
    ```bash
@@ -71,6 +79,29 @@ disable-model-invocation: true
 
 其他命令：`ledger validate --task-dir <taskDir>`；`node scripts/orchestrator.mjs help`。完整用法、退出码与 schema 见 [references/scripts.md](references/scripts.md)。
 
+## 可用脚本
+
+| 脚本 | 用途 |
+|------|------|
+| `scripts/orchestrator.mjs init` | 创建任务目录、`ledger.json`、`briefs/reports/verify/inputs` 与忽略规则（默认 `.git/info/exclude`） |
+| `scripts/orchestrator.mjs ledger validate` | 校验 `ledger.json` schema、任务引用与依赖无环 |
+| `scripts/orchestrator.mjs ledger upsert-task` | 新增或部分更新任务（输入 JSON 放 `inputs/`） |
+| `scripts/orchestrator.mjs preflight` | 计算冲突、建议波次、`max_parallel` 与串行化警告 |
+| `scripts/orchestrator.mjs report` | 生成 Markdown 汇总（可 `--out summary.md`） |
+
+全部命令要求 Node ≥ 18，stdout 恒为 JSON，退出码 `0` 成功、`1` 校验/冲突/git 失败、`2` 参数/环境错误；完整参数见 [references/scripts.md](references/scripts.md)。
+
+## Examples（使用示例）
+
+```bash
+node scripts/orchestrator.mjs init --slug fix-login
+# 读取返回的 task_dir，写入 inputs/T1.json 后：
+node scripts/orchestrator.mjs ledger upsert-task --task-dir <taskDir> --input <taskDir>/inputs/T1.json
+node scripts/orchestrator.mjs preflight --task-dir <taskDir>
+# 按返回的 batches/conflicts 并发派发子代理；验收后更新台账并重跑 preflight
+node scripts/orchestrator.mjs report --task-dir <taskDir> --out summary.md
+```
+
 ## 派发简报与短契约
 
 简报必填：
@@ -79,7 +110,7 @@ disable-model-invocation: true
 - 输入路径与前序约定（指针，不粘历史）；当前任务目录与已就绪状态
 - **专属写入范围**与禁止触碰范围；声明「范围外需要改动时停下回报，不得擅自修改」
 - 声明「**你不得再派发子代理**（包括 reviewer、helper），审查与集成由调度者另派」
-- 验收标准与验证命令；`verify_commands` 至少包含一项针对改动语言的快速格式/静态检查（前端如 `npx prettier --check <改动文件>` 或仓库 format gate），不能只有目标单测；产物/完整报告路径 `reports/<task-id>.md`
+- 验收标准与验证命令；`verify_commands` 至少包含一项针对改动语言的快速格式/静态检查（前端如 `npx prettier@3.9.10 --check <改动文件>` 或仓库 format gate），不能只有目标单测；产物/完整报告路径 `reports/<task-id>.md`
 - 短契约回报格式：`DONE | DONE_WITH_CONCERNS | NEEDS_CONTEXT | BLOCKED` + 改动/产物路径 + 单行验证摘要 + 遗留问题 + 完整报告路径（完整报告写文件，不贴长文）
 
 ## 失败处理
@@ -102,6 +133,25 @@ disable-model-invocation: true
 - **任务目录固定落根**：默认 `.agent/<skill>/`，worktree 下同样位于该 worktree 的 `.agent/<skill>/`；忽略走 `.git/info/exclude`；任务目录根只留 `ledger.json` 与可选 `summary.md`。
 - **状态只落脚本台账**：`ledger.json` 由 `orchestrator.mjs` 读写，派发前以 `preflight` 结果为准。
 - **任务文件不入库**：只忽略当前技能任务根；失败不静默、任务目录不自动清理。
+
+## 已知限制
+
+- 同时运行上限 5；超过时排队，按滚动调度补位。
+- 冲突判定基于静态 `write_scope`/`shared_resources`，保守串行化，不理解运行时动态锁。
+- worktree 只隔离工作区，不消除合并冲突；合并仍需集成子代理。
+- 子代理不能再派发子代理；复杂调查需由主代理拆成多个独立任务。
+- 任务目录与 `ledger.json` 不自动清理；每次 `upsert-task` 后 `preflight` 过期，必须重跑。
+
+## 故障排查
+
+| 现象 | 原因 | 处理 |
+|------|------|------|
+| `init` 报 `NOT_IGNORED` 或 `TASK_ROOT_TRACKED` | 任务根未被忽略或已包含已跟踪文件 | 检查 `.git/info/exclude`；已跟踪时先 `git rm -r --cached <path>` |
+| 写入前 preflight 报 `WORKTREE MOVED` | 有本会话外的新脏文件或 `.gitignore` 被改 | 不要用外部 `--task-root` 规避；确认脏路径来源，按仓库 preflight 流程处理 |
+| `preflight` 返回 `DEPENDENCY_CYCLE` / `UNKNOWN_DEPENDENCY` / `SCHEDULE_CYCLE` | `depends_on` 引用错误或冲突串行成环 | 修正任务依赖或调整登记顺序后重跑 `preflight` |
+| `preflight` 出现 `NO_PARALLELISM` / `SHARED_RESOURCE_ALL` / `CHAINED_DEPENDENCIES` | 任务被依赖或共享令牌串行化 | 拆分独立 worktree/分支令牌、去掉非真实依赖；确属串行才继续 |
+| 子代理调用被中断/aborted | 平台中断，不能确认是否仍在运行 | 先查 `in_progress` 任务、`reports/` 与已有子会话/后台结果，确认未运行后再重派 |
+| 脚本失败返回非 0 | 参数、schema 或 git 状态校验失败 | 读取 stdout JSON 的 `error.code`/`error.message`，修复后重跑，禁止静默退回手写台账 |
 
 ## 参考
 
