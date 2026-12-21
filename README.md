@@ -25,7 +25,7 @@ PhinnPeng 的通用 Agent Skill 技能库：多代理调度——主工作流保
 
 | 技能 | 用途 | 版本 |
 |------|------|------|
-| [agent-orch](skills/agent-orch/SKILL.md) | 主工作流作为调度者：拆解任务图，按依赖、写入范围与共享资源判冲突，无冲突任务并发派发（上限 5），冲突或依赖任务串行；子代理新鲜上下文、产物落文件、短契约回报，主上下文只保留调度信息 | 2.0.0 |
+| [agent-orch](skills/agent-orch/SKILL.md) | 主工作流作为调度者：拆解任务图，按依赖、写入范围与共享资源判冲突，无冲突任务滚动并发派发（上限 5，任一任务验收后立即补位），冲突或依赖任务串行；子代理新鲜上下文、产物落文件、短契约回报，主上下文只保留调度信息 | 2.1.0 |
 
 ## 必须手动调用（仅手动生效）
 
@@ -54,10 +54,10 @@ node scripts/orchestrator.mjs report --task-dir <dir> [--out summary.md]
 
 | 子命令 | 职责 |
 |--------|------|
-| `init` | 解析项目根、生成 `<YYYYMMDD>-<slug>`（重名 `-2`）、建任务目录与 `ledger.json`、设置只针对当前技能任务根的忽略规则、校验未跟踪 |
+| `init` | 解析项目根、生成 `<项目根>/.agent/<skill>/<YYYYMMDD>-<slug>`（重名 `-2`）、建任务目录（`briefs/reports/verify/inputs`）与 `ledger.json`、向 `.git/info/exclude` 写入只针对当前技能任务根的忽略规则、校验未跟踪 |
 | `ledger` | 校验台账；新增/部分更新任务（状态枚举、依赖、写入范围、共享资源、重试、阻塞） |
-| `preflight` | 校验依赖无环/写范围不重叠/共享资源不冲突，计算冲突表与每批 ≤5 的批次，写回 `ledger.json.preflight` |
-| `report` | 从台账生成 Markdown 汇总（stdout JSON 的 `markdown` 字段，可 `--out` 写入任务目录） |
+| `preflight` | 校验依赖无环/写范围不重叠/共享资源不冲突，计算冲突表、每波次 ≤5 的建议波次、`max_parallel` 与串行化警告，写回 `ledger.json.preflight` |
+| `report` | 从台账生成 Markdown 汇总（stdout JSON 的 `markdown` 字段，可 `--out` 写入任务目录 `summary.md`） |
 
 ## 两大目标与保障机制
 
@@ -78,9 +78,10 @@ node scripts/orchestrator.mjs report --task-dir <dir> [--out summary.md]
 |------|------|
 | 写入范围显式化 | 每项任务声明 `write_scope`、`forbidden`、`shared_resources`；**单文件单写者** |
 | 共享非文件资源纳入冲突 | 同 git 工作区/分支、manifest/lockfile、构建产物目录、迁移链、全局配置、端口/dev server/浏览器/容器、DB/测试库、共享环境变量均以 token 声明并判冲突 |
-| 依赖图与就绪前沿 | 有依赖串行；`preflight` 对非 `done` 任务按依赖+冲突分层 |
-| 冲突预检 | 有依赖按依赖排序，否则按登记顺序串行；需要改顺序就调整登记顺序或改为依赖 |
-| 批次屏障 | 同一批在一条消息里并发派发，上限 5；本批全部回传并验收后，才解锁下一批 |
+| 依赖图与就绪前沿 | 有依赖串行；`preflight` 对非 `done` 任务按依赖+冲突分层，输出建议波次与 `max_parallel` |
+| 冲突预检 | 有依赖按依赖排序，否则按登记顺序串行；需要改顺序就调整登记顺序或改为依赖；串行化计划给出 `NO_PARALLELISM` / `SHARED_RESOURCE_ALL` / `CHAINED_DEPENDENCIES` 警告 |
+| 滚动调度 | 同波次在一条消息里并发派发，同时运行上限 5；任一任务返回并验收后重跑 `preflight`，有空位就立即补位派发已就绪任务，不等整批结束 |
+| 最大化并发 | 只有真实产物依赖才写 `depends_on`；要并行改同一仓库的任务拆到独立 worktree/分支并使用不同 `worktree:<id>` 令牌，禁止给无冲突任务统一挂同一 worktree 令牌 |
 | 共享面治理 | 共享文件、barrel/index、类型/配置/schema、迁移链指定唯一 owner；接口先串行抽出契约或固定命名 |
 | 隔离与集成 | 必须并发改同一仓库时用互斥写入范围或独立 worktree/分支、临时副本、独立端口/测试库/DB 分支；worktree 只隔离工作区、不消除冲突，验收后由集成子代理按序合并 |
 | worker 不再派发 | 子代理不得自行派 review/helper，审查与集成由调度者另派；平台层可用权限白名单或 `subagent_depth` 兜底 |
@@ -89,17 +90,21 @@ node scripts/orchestrator.mjs report --task-dir <dir> [--out summary.md]
 ### 3. 任务存储与忽略（通用 Agent 社区约定，非官方规范）
 
 ```text
-<项目根>/.agent/tasks/<skill-name>/          # 按技能隔离；.agent 为中性命名
-├── .gitignore                               # 内容为 *，仅自忽略当前技能任务目录
+<项目根>/.agent/<skill-name>/                # 按技能隔离；本技能即 .agent/agent-orch/
+├── .gitignore                               # 内容为 *，仅自忽略当前技能任务根
 └── <YYYYMMDD>-<slug>/
     ├── ledger.json                          # 唯一权威台账（脚本读写）
+    ├── summary.md                           # 可选：report --out 生成
     ├── briefs/<task-id>.md
     ├── reports/<task-id>.md
-    └── verify/<task-id>.log
+    ├── verify/<task-id>.log                 # 单任务验证输出；集成/全量为 final-<scope>.log
+    ├── inputs/<task-id>[-<purpose>].json    # ledger upsert-task 输入载荷
+    └── scripts/                             # 可选：一次性辅助脚本（按需创建）
 ```
 
-- **项目根**：git 仓库取 `git rev-parse --show-toplevel`，非 git 项目用当前工作目录；`--task-root` 可显式指定当前技能任务根。
-- **忽略范围**：只忽略当前技能自己的任务根（任务根内 `.gitignore` 为 `*`；项目根 `.gitignore` 追加 `.agent/tasks/<skill-name>/`；不可写时用 `.git/info/exclude` 兜底并在汇报注明）；不忽略整个 `.agent/`，不改其他技能目录。
+- **项目根**：git 仓库取 `git rev-parse --show-toplevel`（worktree 中即该 worktree 根），非 git 项目用当前工作目录；任务目录始终落在当前 worktree 的 `.agent/<skill-name>/` 下，不使用仓库外临时目录；`--task-root` 仅作逃生口。
+- **目录最小化**：任务目录根只允许 `ledger.json` 与可选 `summary.md`，其余文件一律进子目录。
+- **忽略范围**：只忽略当前技能自己的任务根——默认写 `.git/info/exclude`（各 worktree 共享、不弄脏 tracked `.gitignore`），不可写时才回退项目根 `.gitignore`；任务根内 `.gitignore` 为 `*`；不忽略整个 `.agent/`，不改其他技能目录。
 - **保留**：任务结束不自动删除，汇报给出任务目录路径。
 
 ## 使用方式

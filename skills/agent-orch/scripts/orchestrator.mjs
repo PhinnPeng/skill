@@ -192,6 +192,23 @@ function ensureRepoIgnore(repoRoot, relTaskRoot) {
     const normalized = toPosix(line).replace(/^\.\//, '');
     return normalized.replace(/\/+$/, '') === entry.replace(/\/+$/, '');
   };
+  // Prefer .git/info/exclude: shared by all worktrees, never dirties tracked files.
+  let excludePath = null;
+  let excludeError = null;
+  try {
+    excludePath = gitExcludePath(repoRoot);
+    const result = appendLineIfMissing(excludePath, entry, matcher);
+    return {
+      target: 'git-info-exclude',
+      path: excludePath,
+      entry,
+      changed: result.changed,
+      fallback: false,
+    };
+  } catch (error) {
+    excludeError = error;
+  }
+  // Fall back to the project .gitignore only when .git/info/exclude cannot be written.
   const gitignorePath = path.join(repoRoot, '.gitignore');
   try {
     const result = appendLineIfMissing(gitignorePath, entry, matcher);
@@ -200,28 +217,15 @@ function ensureRepoIgnore(repoRoot, relTaskRoot) {
       path: gitignorePath,
       entry,
       changed: result.changed,
-      fallback: false,
+      fallback: true,
+      fallback_reason: excludeError.message,
     };
-  } catch (error) {
-    // Fall back to .git/info/exclude when the project .gitignore cannot be written.
-    const excludePath = gitExcludePath(repoRoot);
-    try {
-      const result = appendLineIfMissing(excludePath, entry, matcher);
-      return {
-        target: 'git-info-exclude',
-        path: excludePath,
-        entry,
-        changed: result.changed,
-        fallback: true,
-        fallback_reason: error.message,
-      };
-    } catch (fallbackError) {
-      throw validationError(
-        'GITIGNORE_WRITE_FAILED',
-        `Cannot write ${gitignorePath} or ${excludePath}: ${fallbackError.message}`,
-        { gitignore: gitignorePath, exclude: excludePath },
-      );
-    }
+  } catch (gitignoreError) {
+    throw validationError(
+      'GITIGNORE_WRITE_FAILED',
+      `Cannot write ${gitignorePath} or ${excludePath || '.git/info/exclude'}: ${gitignoreError.message}`,
+      { gitignore: gitignorePath, exclude: excludePath },
+    );
   }
 }
 
@@ -738,7 +742,74 @@ function computePreflight(ledger) {
     }
   }
 
-  return { active_count: active.length, batches, conflicts, dependencies };
+  const maxLevelWidth = sortedLevels.reduce(
+    (max, lvl) => Math.max(max, levelBuckets.get(lvl).length),
+    0,
+  );
+  const maxParallel = Math.min(MAX_BATCH, maxLevelWidth);
+  const warnings = [];
+  if (active.length > 1 && maxParallel <= 1) {
+    warnings.push({
+      code: 'NO_PARALLELISM',
+      message: `All ${active.length} active tasks are serialized (max_parallel=1); inspect depends_on, shared_resources, and write_scope isolation.`,
+      tasks: activeIds,
+    });
+  }
+  if (active.length > 1) {
+    const commonResources = active[0].shared_resources.filter((resource) =>
+      active.every((task) => task.shared_resources.includes(resource)),
+    );
+    if (commonResources.length > 0) {
+      warnings.push({
+        code: 'SHARED_RESOURCE_ALL',
+        message: `All active tasks share shared_resources token(s): ${commonResources.join(', ')}; they can never run concurrently.`,
+        tasks: activeIds,
+        resources: commonResources,
+      });
+    }
+    const depOut = new Map(activeIds.map((id) => [id, []]));
+    const depIn = new Map(activeIds.map((id) => [id, 0]));
+    for (const edge of dependencies) {
+      if (depOut.has(edge.from) && depIn.has(edge.to)) {
+        depOut.get(edge.from).push(edge.to);
+        depIn.set(edge.to, depIn.get(edge.to) + 1);
+      }
+    }
+    const heads = activeIds.filter((id) => depIn.get(id) === 0);
+    let chainOrder = null;
+    if (
+      dependencies.length === activeIds.length - 1 &&
+      heads.length === 1 &&
+      activeIds.every((id) => depOut.get(id).length <= 1 && depIn.get(id) <= 1)
+    ) {
+      const order = [];
+      let current = heads[0];
+      while (current) {
+        order.push(current);
+        const next = depOut.get(current);
+        current = next.length === 1 ? next[0] : null;
+      }
+      if (order.length === activeIds.length) {
+        chainOrder = order;
+      }
+    }
+    if (chainOrder) {
+      warnings.push({
+        code: 'CHAINED_DEPENDENCIES',
+        message: `Active tasks form a single dependency chain (${chainOrder.join(' -> ')}); no tasks can run in parallel.`,
+        tasks: chainOrder,
+      });
+    }
+  }
+
+  return {
+    active_count: active.length,
+    batches,
+    conflicts,
+    dependencies,
+    max_parallel: maxParallel,
+    warnings,
+  };
 }
 
 function cmdInit(argv) {
@@ -779,7 +850,7 @@ function cmdInit(argv) {
     resolvedProjectRoot = opts['project-root']
       ? path.resolve(cwd, opts['project-root'])
       : gitToplevel(cwd) || path.resolve(cwd);
-    taskRoot = path.join(resolvedProjectRoot, '.agent', 'tasks', skill);
+    taskRoot = path.join(resolvedProjectRoot, '.agent', skill);
   }
 
   fs.mkdirSync(taskRoot, { recursive: true });
@@ -814,6 +885,7 @@ function cmdInit(argv) {
   fs.mkdirSync(path.join(taskDir, 'briefs'), { recursive: true });
   fs.mkdirSync(path.join(taskDir, 'reports'), { recursive: true });
   fs.mkdirSync(path.join(taskDir, 'verify'), { recursive: true });
+  fs.mkdirSync(path.join(taskDir, 'inputs'), { recursive: true });
 
   const rootGitignoreResult = ensureTaskRootGitignore(taskRoot);
 
@@ -872,7 +944,12 @@ function cmdInit(argv) {
     `node scripts/orchestrator.mjs ledger upsert-task --task-dir "${taskDir}" --input <task.json|->`,
     `node scripts/orchestrator.mjs preflight --task-dir "${taskDir}"`,
   ];
-  if (gitInfo.root_gitignore && gitInfo.root_gitignore.changed && gitInfo.project_gitignore_tracked) {
+  if (
+    gitInfo.root_gitignore &&
+    gitInfo.root_gitignore.target === 'project-gitignore' &&
+    gitInfo.root_gitignore.changed &&
+    gitInfo.project_gitignore_tracked
+  ) {
     nextActions.push(`Commit or explain the .gitignore change: ${gitInfo.root_gitignore.path}`);
   }
 
@@ -891,6 +968,7 @@ function cmdInit(argv) {
       briefs_dir: path.join(taskDir, 'briefs'),
       reports_dir: path.join(taskDir, 'reports'),
       verify_dir: path.join(taskDir, 'verify'),
+      inputs_dir: path.join(taskDir, 'inputs'),
     },
     git: gitInfo,
     next_actions: nextActions,
@@ -1010,10 +1088,13 @@ function cmdPreflight(argv) {
     computed_at: now,
     valid: true,
     schedule_basis: 'non_done_tasks',
+    dispatch_mode: 'rolling',
     max_batch_size: MAX_BATCH,
+    max_parallel: result.max_parallel,
     batches: result.batches,
     conflicts: result.conflicts,
     dependencies: result.dependencies,
+    warnings: result.warnings,
   };
   ledger.updated_at = now;
   writeLedger(taskDir, ledger);
@@ -1024,9 +1105,12 @@ function cmdPreflight(argv) {
     task_count: ledger.tasks.length,
     active_task_count: result.active_count,
     valid: true,
+    dispatch_mode: 'rolling',
+    max_parallel: result.max_parallel,
     batches: result.batches,
     conflicts: result.conflicts,
     dependencies: result.dependencies,
+    warnings: result.warnings,
   };
 }
 
@@ -1059,6 +1143,9 @@ function buildReportMarkdown(ledger, taskDir) {
   lines.push(
     `- 状态计数：${STATUSES.map((status) => `\`${status}\` ${counts[status]}`).join(' · ')}`,
   );
+  if (preflight && typeof preflight.max_parallel === 'number') {
+    lines.push(`- 最大并发：\`${preflight.max_parallel}\`（滚动调度，上限 ${MAX_BATCH}）`);
+  }
   lines.push('');
   if (!preflight) {
     lines.push('**冲突预检**：未运行（台账变更后需重新运行 `preflight`）');
@@ -1072,7 +1159,7 @@ function buildReportMarkdown(ledger, taskDir) {
     for (const task of ledger.tasks) {
       const batch = batchById.get(task.id);
       const deps = task.depends_on.length > 0 ? task.depends_on.join(', ') : '-';
-      const artifacts = [`reports/${task.id}.md`, ...task.artifacts];
+      const artifacts = [...new Set([`reports/${task.id}.md`, ...task.artifacts])];
       const verify = task.verify_commands.length > 0 ? task.verify_commands.join('<br>') : '-';
       lines.push(
         `| ${batch ?? '-'} | ${escapeCell(task.id)}: ${escapeCell(task.goal)} | \`${task.status}\` | ${escapeCell(
@@ -1093,7 +1180,16 @@ function buildReportMarkdown(ledger, taskDir) {
     lines.push('**冲突预检**：无冲突');
   }
   lines.push('');
-  const blockers = ledger.tasks.filter((task) => task.status === 'blocked' || task.blocker);
+  if (preflight && Array.isArray(preflight.warnings) && preflight.warnings.length > 0) {
+    lines.push('**并发提示**：');
+    for (const warning of preflight.warnings) {
+      lines.push(`- \`${warning.code}\`：${warning.message}`);
+    }
+    lines.push('');
+  }
+  const blockers = ledger.tasks.filter(
+    (task) => task.status === 'blocked' || (task.status !== 'done' && task.blocker),
+  );
   if (blockers.length === 0) {
     lines.push('**阻塞项**：无');
   } else {

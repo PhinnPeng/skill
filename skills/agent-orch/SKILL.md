@@ -1,9 +1,9 @@
 ---
 name: agent-orch
-description: 多代理编排技能（仅手动触发）：主工作流保持干净上下文，按依赖、写入范围与共享资源规避冲突，并发派发子代理并统一验收汇总。当你需要拆解多个任务并发调度子代理时手动调用。
+description: 多代理编排技能（仅手动触发）：主工作流保持干净上下文，按依赖、写入范围与共享资源规避冲突，滚动并发派发子代理并统一验收汇总。当你需要拆解多个任务并发调度子代理时手动调用。
 metadata:
   author: phinnpeng
-  version: "2.0.0"
+  version: "2.1.0"
 disable-model-invocation: true
 ---
 
@@ -12,7 +12,7 @@ disable-model-invocation: true
 ## 目标
 
 1. **主代理上下文干净、无污染**：主代理只保留调度信息；调查、实现、排查、大量分析交子代理，产物落文件，只回短契约。
-2. **并发执行、无冲突**：只并发彼此无依赖、写入范围不相交、不争用独占资源的任务；有冲突或依赖的任务串行或隔离后集成。
+2. **并发执行、无冲突**：在无依赖、写入范围不相交、不争用独占资源的前提下滚动并发推进（上限 5），不用批次屏障人为串行。
 
 ## 何时使用
 
@@ -26,11 +26,14 @@ disable-model-invocation: true
 
 ## 硬约束
 
-- 主代理只做规划、判冲突、派发、只读检查、验收、汇总；调查、实现、修复、跨文件分析交子代理。允许轻量写：任务目录内台账/简报（脚本或写入）、缓存、日志、辅助脚本；交付物修改交子代理。
+- 主代理只做规划、判冲突、派发、只读检查、验收、汇总；调查、实现、修复、跨文件分析交子代理。允许轻量写：任务目录内台账/简报/输入载荷/验证日志/辅助脚本；交付物修改交子代理。
 - 子代理使用**全新上下文**，不继承主会话历史；简报给路径与指针，不粘贴大段历史或整份计划；完整报告落 `reports/<task-id>.md`，只回短契约。主代理不整篇读长报告。
-- 只有**无依赖 + 写入范围不相交 + 不争用独占资源**的任务才能并发；拿不准按冲突串行；单文件单写者；同一批上限 **5**；本批全部验收后才解锁下一批。
+- 只有**无依赖 + 写入范围不相交 + 不争用独占资源**的任务才能并发；拿不准按冲突串行；单文件单写者；同时运行上限 **5**。
+- **滚动调度**：收到任一子代理结果就验收并更新台账，随即重跑 `preflight`；只要运行中任务数 < 5 且出现新就绪任务就立即补位派发，不等待整批结束。
+- **任务设计必须最大化并发**：只有真实产物依赖才写 `depends_on`；需要并发修改同一仓库的任务使用独立 git worktree/分支与不同 `worktree:<id>` 共享资源令牌；不得给无冲突任务挂同一共享资源令牌（同一 worktree 令牌的任务天然串行）。
 - 子代理不得再派发子代理（含 reviewer/helper）；审查与集成由调度者另派。
 - 所有机械状态操作必须走 `scripts/orchestrator.mjs`：`ledger.json` 是唯一权威台账，不手写/不手改；脚本失败时按 stdout 的 `error` 修复后重跑，禁止静默退回手写流程。
+- **任务目录约定**：默认 `<项目根>/.agent/<skill>/<YYYYMMDD>-<slug>/`（本技能为 `<项目根>/.agent/agent-orch/<YYYYMMDD>-<slug>/`）；在 git worktree 中项目根取当前 worktree 根，任务目录仍位于该 worktree 下的 `.agent/agent-orch/`。忽略规则默认写入 `.git/info/exclude`，不修改项目 `.gitignore`。任务目录根只允许 `ledger.json` 与可选 `summary.md`；子目录固定为 `briefs/`、`reports/`、`verify/`、`inputs/`，可选 `scripts/`。
 - 任务根若在 git 仓库内，`init` 校验忽略规则失败（已被跟踪/未忽略）时立即停止，不得派发。
 
 ## 工作流程
@@ -39,32 +42,32 @@ disable-model-invocation: true
 
 1. **初始化任务目录**
    ```bash
-   node scripts/orchestrator.mjs init --slug <kebab-slug> [--task-root <dir>] [--skill agent-orch]
+   node scripts/orchestrator.mjs init --slug <kebab-slug> [--skill agent-orch] [--task-root <dir>]
    ```
-   从 JSON 读取 `task_dir`。默认根为 `<项目根>/.agent/tasks/<skill>/<YYYYMMDD>-<slug>/`；`init` 同时创建目录、`ledger.json` 与只针对当前技能任务根的忽略规则（项目根 `.gitignore` + 任务根自忽略 `.gitignore`）。
+   从 JSON 读取 `task_dir`。默认任务根为 `<项目根>/.agent/<skill>/`，任务目录为 `<任务根>/<YYYYMMDD>-<slug>/`；在 worktree 中运行时任务目录落在该 worktree 根下的 `.agent/agent-orch/`。`--task-root` 仅作非 git 仓库或特殊情况的逃生口，普通仓库任务不要用仓库外临时目录。`init` 同时创建 `ledger.json`、`briefs/`、`reports/`、`verify/`、`inputs/`，并向 `.git/info/exclude` 写入只针对当前技能任务根的忽略条目（所有 worktree 共享；不可写时才回退项目根 `.gitignore`）。
 
 2. **拆解交付单元并写台账**
-   每项任务写清 `id / goal / depends_on / write_scope / forbidden / shared_resources / acceptance / verify_commands / artifacts`（语义见 [references/conflict-and-batches.md](references/conflict-and-batches.md)）。逐项写入：
+   每项任务写清 `id / goal / depends_on / write_scope / forbidden / shared_resources / acceptance / verify_commands / artifacts`（语义见 [references/conflict-and-batches.md](references/conflict-and-batches.md)）。输入 JSON 一律放 `<taskDir>/inputs/<task-id>[-<purpose>].json`（如 `T1.json`、`T1-done.json`、`T1-session.json`），禁止在任务目录根散落临时 JSON。逐项写入：
    ```bash
-   node scripts/orchestrator.mjs ledger upsert-task --task-dir <taskDir> --input <task.json|->
+   node scripts/orchestrator.mjs ledger upsert-task --task-dir <taskDir> --input <taskDir>/inputs/T1.json
    ```
-   状态更新用同一命令的**部分字段**（如 `{"id":"T1","status":"in_progress","session_id":"ses_...","retries":1,"blocker":"..."}`）。每次写入都会使 `preflight` 过期。
+   状态更新用同一命令的**部分字段**（如 `{"id":"T1","status":"in_progress","session_id":"ses_...","retries":1,"blocker":"..."}`）。`verify_commands` 至少包含一项针对改动语言的快速格式/静态检查（如 `npx prettier --check <改动文件>` 或仓库 format gate），不能只有目标单测。每次写入都会使 `preflight` 过期。
 
-3. **冲突预检与分批**
+3. **冲突预检与并发提示**
    ```bash
    node scripts/orchestrator.mjs preflight --task-dir <taskDir>
    ```
-   读取返回的 `batches`、`conflicts`、`dependencies`。命令返回非 0（依赖环、未知依赖、冲突成环）时不得派发，先修正任务定义或登记顺序。需要改变冲突串行顺序时：调整 `ledger.json` 任务登记顺序或改为依赖后重跑。
+   读取返回的 `batches`、`conflicts`、`dependencies`、`max_parallel`、`warnings`。`batches` 是建议波次而非屏障。`warnings`（`NO_PARALLELISM` / `SHARED_RESOURCE_ALL` / `CHAINED_DEPENDENCIES`）说明计划被串行化：优先修正任务设计（拆分独立 worktree/分支令牌、去掉非真实依赖）；确属串行才继续。命令返回非 0（依赖环、未知依赖、冲突成环）时不得派发，先修正任务定义或登记顺序。
 
-4. **逐批并发派发**
-   对首个待派发批次中的 `pending` 任务：先把简报写入 `<taskDir>/briefs/<task-id>.md`，在**同一条消息**里并发发起多个子代理调用（同时上限 5）。收到会话 ID 后用 `upsert-task` 记录 `session_id` 与 `status: "in_progress"`。本批全部返回并验收后，更新各任务 `status`/`retries`/`blocker`，重跑 `preflight` 解锁下一批；等待期间不空轮询。
+4. **滚动并发派发**
+   以最新 `preflight` 为准，对所有已就绪（前置已完成、与运行中任务无冲突）的 `pending` 任务：先把简报写入 `<taskDir>/briefs/<task-id>.md`，并用 `upsert-task` 预置 `status: "in_progress"`、`session_id: null`；再在**同一条消息**里并发发起多个子代理调用（同时运行上限 5），返回后补 `session_id`。若调用被平台中断/aborted，不得盲目重派：先检查台账中 `in_progress` 任务、`reports/` 与已有子会话/后台结果，确认未在运行后再重派。收到任一子代理结果就验收该任务并更新台账，随即重跑 `preflight`；只要运行中任务数 < 5 且出现新就绪任务，立即补位派发，不等待其他运行中任务。等待期间不空轮询，先处理已返回结果或做验收准备。
 
 5. **验收、集成与汇报**
-   按验收标准核对产物与验证输出；多个产物需合并或联调时另派集成子代理在已验收产物上按序集成。最后生成汇总：
+   按验收标准核对产物与验证输出；单任务验证输出写 `<taskDir>/verify/<task-id>.log`，集成/全量验证输出写 `<taskDir>/verify/final-<scope>.log`。多个产物需合并或联调时另派集成子代理在已验收产物上按序集成。最后生成汇总：
    ```bash
    node scripts/orchestrator.mjs report --task-dir <taskDir> [--out summary.md]
    ```
-   把返回 JSON 的 `markdown` 作为汇报主体，附上 `task_dir`（任务目录保留，不自动删除）。
+   把返回 JSON 的 `markdown` 作为汇报主体，附上 `task_dir`（任务目录保留，不自动删除）。`summary.md` 是任务目录根唯一允许的可选文件。
 
 其他命令：`ledger validate --task-dir <taskDir>`；`node scripts/orchestrator.mjs help`。完整用法、退出码与 schema 见 [references/scripts.md](references/scripts.md)。
 
@@ -73,17 +76,17 @@ disable-model-invocation: true
 简报必填：
 
 - 任务 ID、目标与必要背景（只给事实和路径，不替它做完调查）
-- 输入路径与前序约定（指针，不粘历史）；当前批次与任务目录
+- 输入路径与前序约定（指针，不粘历史）；当前任务目录与已就绪状态
 - **专属写入范围**与禁止触碰范围；声明「范围外需要改动时停下回报，不得擅自修改」
 - 声明「**你不得再派发子代理**（包括 reviewer、helper），审查与集成由调度者另派」
-- 验收标准与验证命令；产物/完整报告路径 `reports/<task-id>.md`
+- 验收标准与验证命令；`verify_commands` 至少包含一项针对改动语言的快速格式/静态检查（前端如 `npx prettier --check <改动文件>` 或仓库 format gate），不能只有目标单测；产物/完整报告路径 `reports/<task-id>.md`
 - 短契约回报格式：`DONE | DONE_WITH_CONCERNS | NEEDS_CONTEXT | BLOCKED` + 改动/产物路径 + 单行验证摘要 + 遗留问题 + 完整报告路径（完整报告写文件，不贴长文）
 
 ## 失败处理
 
 | 回报状态 | 写回 `status` | 处理 |
 |----------|---------------|------|
-| `DONE` | `done` | 核对产物与验证输出，通过后进入下一批 |
+| `DONE` | `done` | 核对产物与验证输出，通过后更新台账并重跑 `preflight`，立即补位派发已就绪任务 |
 | `DONE_WITH_CONCERNS` | `done_with_concerns` | 先读 concerns；涉及正确性/范围问题按未通过处理 |
 | `NEEDS_CONTEXT` | `needs_context` | 补齐缺失上下文后换新子代理重派 |
 | `BLOCKED` | `blocked` | 区分任务过大→拆分、缺信息/需更强模型→补充条件或上报、计划有误→重新裁决 |
@@ -94,12 +97,13 @@ disable-model-invocation: true
 
 - **只调度不抢活**：实质执行交子代理；主代理只做规划、判冲突、只读检查、验收与汇总。
 - **主上下文只进调度信息**：新鲜上下文、指针式简报、产物落文件、短契约回报、按需读取。
-- **无冲突才并发**：拿不准按冲突串行；上限 5，验收后解锁下一批。
+- **能并发就并发**：无冲突任务滚动补位并发推进，上限 5；拿不准按冲突串行；不用批次屏障人为阻塞。
 - **写入范围互斥**：单文件单写者，专属写入范围与禁止触碰范围写进简报。
+- **任务目录固定落根**：默认 `.agent/<skill>/`，worktree 下同样位于该 worktree 的 `.agent/<skill>/`；忽略走 `.git/info/exclude`；任务目录根只留 `ledger.json` 与可选 `summary.md`。
 - **状态只落脚本台账**：`ledger.json` 由 `orchestrator.mjs` 读写，派发前以 `preflight` 结果为准。
 - **任务文件不入库**：只忽略当前技能任务根；失败不静默、任务目录不自动清理。
 
 ## 参考
 
-- 冲突判定、批次屏障、简报/回报与上下文规则：[references/conflict-and-batches.md](references/conflict-and-batches.md)
+- 冲突判定、滚动调度、简报/回报与上下文规则：[references/conflict-and-batches.md](references/conflict-and-batches.md)
 - 脚本用法、JSON 契约与 `ledger.json` schema：[references/scripts.md](references/scripts.md)

@@ -1,4 +1,4 @@
-# 冲突判定、批次与上下文规则
+# 冲突判定、滚动调度与上下文规则
 
 本文件是 `SKILL.md` 的细则参考，只在需要完整判定规则或简报模板时读取。路径均相对任务目录 `<taskDir>`（见 [scripts.md](scripts.md)）。
 
@@ -9,12 +9,12 @@
 | `id` | 任务 ID，如 `T1`；同一任务目录内唯一 |
 | `goal` | 一句话交付物 |
 | `status` | `pending` / `in_progress` / `done` / `done_with_concerns` / `needs_context` / `blocked` |
-| `depends_on` | 前置任务 ID 数组；后置任务需要前置的产物或结论 |
+| `depends_on` | 前置任务 ID 数组；后置任务需要前置的产物或结论（只写真实产物依赖） |
 | `write_scope` | 允许写的相对路径（文件或目录）；只读任务留空数组 |
 | `forbidden` | 禁止触碰的相对路径/模块（共享文件、自动生成文件等） |
-| `shared_resources` | 独占共享资源 token，如 `git:worktree`、`manifest:package.json`、`lockfile:pnpm-lock.yaml`、`build:dist`、`port:5173`、`browser`、`db:test`、`migration:orders`、`env:shared` |
+| `shared_resources` | 独占共享资源 token，如 `worktree:comment-followup`、`git:worktree`、`manifest:package.json`、`lockfile:pnpm-lock.yaml`、`build:dist`、`port:5173`、`browser`、`db:test`、`migration:orders`、`env:shared` |
 | `acceptance` | 可客观核对的验收标准 |
-| `verify_commands` | 验证命令数组 |
+| `verify_commands` | 验证命令数组；至少一项针对改动语言的快速格式/静态检查 |
 | `session_id` | 派发后的子代理会话 ID（字符串或 `null`） |
 | `retries` | 重试次数（非负整数） |
 | `blocker` | 阻塞原因/失败证据（字符串或 `null`） |
@@ -37,17 +37,21 @@
 - 话题相关但写入集合不相交可以并发；拿不准时按冲突处理。
 - **单文件单写者**：共享文件、barrel/index、类型/配置/schema、迁移链指定唯一 owner；跨任务接口先串行抽出契约或固定命名，不为并行临时造 stub。
 - **冲突预检**：`preflight` 输出并写入 `ledger.json.preflight.conflicts`；每一对冲突的裁决是确定的：已有依赖顺序则按依赖；否则按任务在 `ledger.json` 中的登记顺序（先登记的在前）。想改变串行顺序就调整任务登记顺序或改为依赖。
-- **共享资源 token 规范**：`shared_resources` 必须能唯一标识资源（小写、冒号分隔类别）；同一 token 即冲突。只读资源不要写进去。
+- **共享资源 token 规范**：`shared_resources` 必须能唯一标识资源（小写、冒号分隔类别）；同一 token 即冲突。只读资源不要写进去。**禁止给一组本可并行的任务统一挂同一个 worktree 令牌**——同一 worktree 令牌的任务天然串行；要并行就拆到独立 worktree/分支并使用不同 `worktree:<id>` 令牌，验收后集成。
 - **隔离升级**：逻辑独立但必须并发改同一仓库时，先约定互斥写入范围；仍无法避免共享状态就用独立 git worktree/分支、临时副本、独立端口/测试库/DB 分支或独立环境变量隔离，验收后由子代理按序合并。**worktree 只隔离工作区、不消除冲突**（只是把冲突推迟到合并时），不能替代写入范围划分与冲突预检。
 
-## 3. 分层与批次屏障
+## 3. 分层、滚动调度与并发上限
 
-- `preflight` 对非 `done` 任务建图：依赖边 + 资源冲突的串行边（容量每批 ≤ 5），输出 `batches` 并写回 `ledger.json.preflight`。
-- 第 N 批 = 前置均已完成、且彼此无冲突的待办任务。`done` 任务视为历史，不再占用资源或阻塞调度。
-- 同一批在**同一条消息里并发发起**多个子代理调用；同时运行上限 **5**（用户另有更低上限时按用户要求）。
-- 子代理调用立即返回 `sessionID`，结果以后台消息回传：收到一个就验收一个并记录到台账；本批**全部**返回并验收后，才解锁下一批。
-- 等待期间不空轮询，先处理已返回结果或做验收准备。
-- OpenCode 可在同一消息/同一 `execute` 中并行发起多个 `subagent` 调用；其他平台按平台并行语义适配，但都遵守同一批屏障与上限。
+- `preflight` 对非 `done` 任务建图：依赖边 + 资源冲突的串行边（每波次 ≤ 5），输出 `batches`、`max_parallel`、`warnings` 并写回 `ledger.json.preflight`。
+- `batches` 是**建议波次**，不是屏障：第 N 波 = 前置均已完成、且彼此无冲突的待办任务。`done` 任务视为历史，不再占用资源或阻塞调度。
+- **滚动调度**：同时运行上限 **5**（用户另有更低上限时按用户要求）。收到任一子代理结果就验收并更新台账，随即重跑 `preflight`；只要运行中任务数 < 5 且出现新就绪任务，就立即补位派发，不等待其他运行中任务。不要用整批屏障人为串行。
+- `preflight.warnings` 的并发提示：
+  - `NO_PARALLELISM`：所有非 `done` 任务被串行化（`max_parallel=1`）；
+  - `SHARED_RESOURCE_ALL`：所有非 `done` 任务共享同一个 `shared_resources` 令牌；
+  - `CHAINED_DEPENDENCIES`：所有非 `done` 任务构成单条依赖链。
+  出现提示时优先修正任务设计（拆分独立 worktree/分支令牌、去掉非真实依赖）；确属真实串行才继续。
+- 同一波次的就绪任务在**同一条消息里并发发起**多个子代理调用；OpenCode 可在同一消息/同一 `execute` 中并行发起多个 `subagent` 调用；其他平台按平台并行语义适配，但都遵守同一上限与冲突规则。
+- 子代理调用立即返回 `sessionID`，结果以后台消息回传：收到一个就验收一个并记录到台账，不等待同波其他任务；等待期间不空轮询，先处理已返回结果或做验收准备。
 - 子代理不得自行再派发子代理（包括 reviewer/helper）；审查与集成由调度者另派。平台层可用权限白名单或最小 `subagent_depth` 兜底。
 
 ## 4. 上下文干净规则（主代理侧）
@@ -64,27 +68,28 @@
 - 输入文件/资料路径与前序约定（指针，不粘历史；简报可存 `briefs/<task-id>.md`）。
 - **专属写入范围**与禁止触碰范围；声明「发现范围外需要改动时，停下并在回报中说明，不得擅自修改」。
 - 声明「**你不得再派发子代理**（包括 reviewer、helper），审查与集成由调度者另派」。
-- 验收标准、验证命令；当前批次与任务目录（`<taskDir>`）。
+- 验收标准、验证命令（`verify_commands` 至少一项针对改动语言的快速格式/静态检查，如 `npx prettier --check <改动文件>` 或仓库 format gate，不能只有目标单测）；当前任务目录（`<taskDir>`）。
 - 产物路径与**短契约**回报（相对任务目录：完整报告写 `reports/<task-id>.md`）：
 
 | 回报状态 | 写回 ledger 的 `status` | 处理 |
 |----------|------------------------|------|
-| `DONE` | `done` | 主代理核对产物与验证输出，通过后记入台账 |
+| `DONE` | `done` | 主代理核对产物与验证输出，通过后记入台账并重跑 `preflight` |
 | `DONE_WITH_CONCERNS` | `done_with_concerns` | 先读 concerns；涉及正确性/范围问题按未通过处理 |
 | `NEEDS_CONTEXT` | `needs_context` | 补齐缺失上下文后换新子代理重派 |
 | `BLOCKED` | `blocked` | 区分任务过大→拆分、缺信息/需更强模型→补充条件或上报、计划有误→重新裁决；`blocker` 写原因与证据 |
 
-其他状态：派发前 `pending`，运行中 `in_progress`（可记录 `session_id`）。
+其他状态：派发前 `pending`；调用 `subagent` 前先用 `upsert-task` 置 `in_progress`（`session_id: null`），返回后补 `session_id`；若调用被平台中断/aborted，先核对台账 `in_progress` 任务、`reports/` 与已有子会话/后台结果，确认未运行后再重派，不盲目重复派发。
 
 - 短契约只回：状态、改动/产物路径、单行验证摘要、遗留问题、完整报告路径。完整报告写文件，不要只回长散文。
 - 一个子代理只执行一次；补做、重做、返工一律换新子代理，并附上台账/简报/报告路径避免重新摸索。
 
 ## 6. 验收、集成与失败
 
-- 主代理核对产物与验证输出，不以子代理自述为准；本批全部通过才进入下一批。
+- 主代理核对产物与验证输出，不以子代理自述为准；验收通过后更新台账并重跑 `preflight`，立即补位派发已就绪任务。
 - 多个产物需要合并或联调时，另派集成子代理在已验收产物上按序集成（合前对齐目标分支 tip，优先快进），主代理不改交付物；集成后由主代理核对最终产物与全量测试。
 - 不符合验收标准时，用 `ledger upsert-task` 记录 `retries`/`blocker` 并换新子代理重派一次，附失败原因与补充验收条件；仍失败标阻塞上报（已尝试方案、产物位置、失败证据、建议），不静默丢弃。
-- 每次派发、验收、解锁批次后更新 `ledger.json`；上下文压缩或续跑时以台账 + git 状态恢复，不重派已完成任务。
+- 每次派发、验收、补位解锁后更新 `ledger.json`；上下文压缩或续跑时以台账 + git 状态恢复，不重派已完成任务。
+- 任务目录落盘约定：任务目录根只允许 `ledger.json` 与可选 `summary.md`；载荷 JSON 放 `inputs/<task-id>[-<purpose>].json`；验证输出放 `verify/<task-id>.log` 或 `verify/final-<scope>.log`；一次性辅助脚本放可选 `scripts/`。默认任务根为 `<项目根>/.agent/<skill>/`（本技能 `.agent/agent-orch/`），worktree 下取该 worktree 根，不落仓库外临时目录。
 
 ## 7. 汇报格式
 
@@ -93,11 +98,19 @@
 ```markdown
 ## 调度结果
 
+- 技能：`agent-orch`
+- 任务：`comment-unify-followup`（20261221）
+- 任务目录：`<taskDir>`
+- 状态计数：`pending` 0 · `in_progress` 0 · `done` 2 · ...
+- 最大并发：`2`（滚动调度，上限 5）
+
 | 批次 | 任务 | 状态 | 依赖 | 报告/产物 | 验证 |
 |------|------|------|------|-----------|------|
 | 1 | T1 ... | `done` | - | `reports/T1.md` | 通过 |
 
 **冲突预检**：无 / 任务对、类型、裁决
 
-**阻塞**：无 / 任务 ID、原因、已尝试方案、失败证据、建议
+**并发提示**：无 / `NO_PARALLELISM`、`SHARED_RESOURCE_ALL`、`CHAINED_DEPENDENCIES`
+
+**阻塞项**：无 / 任务 ID、原因、已尝试方案、失败证据、建议
 ```
