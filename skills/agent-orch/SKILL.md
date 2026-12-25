@@ -3,7 +3,7 @@ name: agent-orch
 description: 多代理编排技能（仅手动触发）：主工作流保持干净上下文，按依赖、写入范围与共享资源规避冲突，滚动并发派发子代理并统一验收汇总。当你需要拆解多个任务并发调度子代理时手动调用。
 metadata:
   author: phinnpeng
-  version: "2.1.1"
+  version: "0.1.1"
   tags: [multi-agent, orchestration, concurrency, task-ledger]
 disable-model-invocation: true
 ---
