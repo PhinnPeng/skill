@@ -1,5 +1,5 @@
 interface:
   display_name: "Agent Orch"
-  short_description: "主工作流调度：上下文干净 + 无冲突并发"
+  short_description: "EA 式多代理调度：主会话只对话派单，子代理编排执行并维护 wiki"
 policy:
   allow_implicit_invocation: false

@@ -10,7 +10,15 @@ import { spawnSync } from 'node:child_process';
 const DEFAULT_SKILL = 'agent-orch';
 const SCHEMA_VERSION = 1;
 const MAX_BATCH = 5;
-const STATUSES = ['pending', 'in_progress', 'done', 'done_with_concerns', 'needs_context', 'blocked'];
+const STATUSES = [
+  'pending',
+  'in_progress',
+  'done',
+  'done_with_concerns',
+  'needs_context',
+  'needs_decision',
+  'blocked',
+];
 const DONE_STATUS = 'done';
 const TASK_FIELDS = [
   'id',

@@ -7,6 +7,7 @@
 - **stdout**：单个 JSON 对象（成功 `{ "ok": true, ... }`；失败 `{ "ok": false, "command": ..., "error": { "code", "message", "details?" } }`）。
 - **stderr**：简短人类可读说明（失败时一行 `[orchestrator] ...`）。
 - **退出码**：`0` 成功；`1` 校验/冲突/git 状态失败；`2` 参数或环境错误（如参数缺失、目录不存在、`git` 不可用）。
+- **执行者**：脚本只由**编排子代理**运行；主会话与 worker 子代理不调用 `orchestrator.mjs`。
 - Node 缺失或脚本失败时**不静默退回手写流程**：读取 stdout JSON 的 `error.message` / `error.details`，修复后重跑脚本。
 
 ## 2. 任务存储与忽略
@@ -19,11 +20,14 @@
 ```text
 .agent/<skill-name>/                     # 任务根
 ├── .gitignore                           # 内容为 *（自忽略）
+├── wiki/                                # 项目级 wiki（仅编排子代理读写，不参与脚本命令）
+│   ├── index.md                         # 页面链接 + 一行摘要
+│   └── <topic-slug>.md                  # 一页一事；规范见 ea-protocol.md
 └── <YYYYMMDD>-<slug>/                   # 任务目录
-    ├── ledger.json                      # 唯一权威台账（脚本读写）
+    ├── ledger.json                      # 唯一权威台账（脚本读写；轻量模式为空骨架）
     ├── summary.md                       # 可选：report --out 生成的汇总
-    ├── briefs/<task-id>.md              # 主代理写的子代理简报
-    ├── reports/<task-id>.md             # 子代理完整报告
+    ├── briefs/<task-id>.md              # 编排子代理写的 worker 简报
+    ├── reports/<task-id>.md             # worker 完整报告
     ├── verify/<task-id>.log             # 单任务验证输出
     ├── verify/final-<scope>.log         # 集成/全量验证输出（如 final-e2e.log）
     ├── inputs/<task-id>[-<purpose>].json # ledger upsert-task 输入载荷
@@ -126,8 +130,9 @@ node scripts/orchestrator.mjs ledger upsert-task --task-dir <taskDir> --input <t
 ```
 
 - 默认值：`status: "pending"`、`depends_on: []`、`write_scope: []`、`forbidden: []`、`shared_resources: []`、`acceptance: ""`、`verify_commands: []`、`session_id: null`、`retries: 0`、`blocker: null`、`artifacts: []`。
-- `status` 枚举：`pending` / `in_progress` / `done` / `done_with_concerns` / `needs_context` / `blocked`。
+- `status` 枚举：`pending` / `in_progress` / `done` / `done_with_concerns` / `needs_context` / `needs_decision` / `blocked`。`needs_decision` 表示等待用户拍板：问题摘要写入 `blocker`；用户答复后由编排子代理把决定写入 `inputs/<task-id>-decision.json` 并恢复为 `pending` 或 `in_progress`、清空 `blocker`。
 - 派发前先 `upsert-task` 置 `status: "in_progress"`（`session_id: null`），调用返回后再补 `session_id`；调用被平台中断/aborted 时先查台账 `in_progress` 任务、`reports/` 与已有子会话/后台结果，确认未运行后再重派。
+- 轻量模式（仅单任务、无依赖、无并发需要）跳过 `ledger upsert-task` 与 `preflight`，`ledger.json` 保持 `init` 创建的空骨架（`tasks: []`）；任务目录与忽略规则不变。
 - `verify_commands` 至少一项针对改动语言的快速格式/静态检查（如 `npx prettier@3.9.10 --check <改动文件>` 或仓库 format gate），不能只有目标单测。
 - `write_scope` / `forbidden` 必须是项目内相对路径（禁止绝对路径与 `..`）；`*.` 通配可用于 `write_scope`，冲突检测采用保守前缀。
 - `shared_resources` 会被规范化为去空白小写；同一 token 视为冲突（如 `worktree:comment-followup`、`port:5173`、`db:test`、`manifest:package.json`）。不要给本可并行的任务统一挂同一个 worktree 令牌。
@@ -178,7 +183,7 @@ node scripts/orchestrator.mjs report --task-dir <taskDir> [--out summary.md]
 - 校验 `ledger.json` 后生成 Markdown 汇总（stdout JSON 的 `markdown` 字段）。
 - `--out <relative-file>` 可选：相对 `<taskDir>` 写入只读视图（禁止 `..`/绝对路径逃出任务目录），例如 `summary.md`；该文件位于已忽略的任务目录内，也是任务目录根唯一允许的可选文件。
 - 未运行 `preflight`（或台账修改后已过期）时，`preflight_present: false`，Markdown 中标注需重新运行 `preflight`。
-- 汇总包含 `最大并发`、冲突预检、`并发提示`（warnings）与 `阻塞项`；`阻塞项` 不含 `status: "done"` 的任务（即使带有历史 `blocker` 记录）；表内报告/产物列对同一路径去重（如 `reports/T1.md` 只出现一次）。
+- 汇总包含 `最大并发`、冲突预检、`并发提示`（warnings）与 `阻塞项`；状态计数与 `counts` 包含 `needs_decision`；`阻塞项` 不含 `status: "done"` 的任务（即使带有历史 `blocker` 记录），包含 `needs_decision` 等待用户决策的问题摘要；表内报告/产物列对同一路径去重（如 `reports/T1.md` 只出现一次）。
 
 ## 7. `ledger.json` 结构
 
@@ -206,7 +211,7 @@ node scripts/orchestrator.mjs report --task-dir <taskDir> [--out summary.md]
 }
 ```
 
-`preflight` 字段由脚本维护，不要手改；`tasks` 只通过 `ledger upsert-task` 修改。
+`preflight` 字段由脚本维护，不要手改；`tasks` 只通过 `ledger upsert-task` 修改。`ledger.json` schema 不变，`needs_decision` 只是新增的合法状态值；`wiki/` 位于任务根下（任务目录同级），不由脚本读写，也不进入 ledger。
 
 ## 8. 帮助
 
