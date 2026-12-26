@@ -1,0 +1,3967 @@
+{
+  "version": "1.5.0",
+  "target_path": "skills\\agent-orch",
+  "overall_passed": false,
+  "overall_status": "failed",
+  "incomplete_scans": [
+    "skillspector"
+  ],
+  "total_validators": 13,
+  "total_skipped": 0,
+  "total_advisory_skipped": 0,
+  "total_errors": 17,
+  "total_warnings": 17,
+  "severity_counts": {
+    "critical": 0,
+    "high": 16,
+    "medium": 0,
+    "low": 8
+  },
+  "finding_counts": {
+    "raw_occurrences": 30,
+    "distinct_occurrences": 30,
+    "unique_findings": 16,
+    "duplicates_removed": 0,
+    "occurrences_grouped": 14,
+    "raw_by_severity": {
+      "critical": 0,
+      "high": 16,
+      "medium": 0,
+      "low": 8,
+      "info": 6
+    },
+    "unique_by_severity": {
+      "critical": 0,
+      "high": 2,
+      "medium": 0,
+      "low": 8,
+      "info": 6
+    }
+  },
+  "finding_groups": [
+    {
+      "finding_id": "SEF-03e029934351881ba688",
+      "category": "HARNESS",
+      "severity": "info",
+      "check_name": "OC-RELOAD",
+      "message": "opencode: Skill list and text are cached at startup; edits need a restart.",
+      "suggestion": null,
+      "metadata": {
+        "harness": "opencode",
+        "effect": "advisory",
+        "verified_version": "1.19.5",
+        "verified_date": "2026-11-01",
+        "artifact_type": "skill",
+        "coverage": "assessed"
+      },
+      "validators": [
+        "Harness Compatibility"
+      ],
+      "occurrences": [
+        {
+          "occurrence_id": "SEO-061c0dff0e3b15d69285",
+          "validator": "Harness Compatibility",
+          "file_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "line_number": null
+        }
+      ],
+      "occurrence_count": 1
+    },
+    {
+      "finding_id": "SEF-0f3cde56a46498377f1a",
+      "category": "QUALITY",
+      "severity": "low",
+      "check_name": "quality_discoverability",
+      "message": "Description doesn't mention WHEN to use this skill",
+      "suggestion": "Add trigger context: 'Use for...', 'When you need to...'",
+      "metadata": {
+        "dimension": "discoverability",
+        "deduction": 10
+      },
+      "validators": [
+        "QUALITY"
+      ],
+      "occurrences": [
+        {
+          "occurrence_id": "SEO-a1de20a2e629a37bc767",
+          "validator": "QUALITY",
+          "file_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "line_number": null
+        }
+      ],
+      "occurrence_count": 1
+    },
+    {
+      "finding_id": "SEF-1017300978cb9cb0eae9",
+      "category": "QUALITY",
+      "severity": "low",
+      "check_name": "quality_discoverability",
+      "message": "Broad description without negative triggers may cause over-triggering",
+      "suggestion": "Add boundary phrases like 'Do NOT use for...'",
+      "metadata": {
+        "dimension": "discoverability",
+        "deduction": 5
+      },
+      "validators": [
+        "QUALITY"
+      ],
+      "occurrences": [
+        {
+          "occurrence_id": "SEO-d03f08bd2ef36e8d0b89",
+          "validator": "QUALITY",
+          "file_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "line_number": null
+        }
+      ],
+      "occurrence_count": 1
+    },
+    {
+      "finding_id": "SEF-16874b9ac35f7eeb6987",
+      "category": "HARNESS",
+      "severity": "low",
+      "check_name": "OW-READ-BUDGET",
+      "message": "openclaw: SKILL.md reads as 21,612 characters (OpenClaw counts each CJK character as 4 or more), over the read cap for this setup: the read is refused or returns a cut prefix with a truncation notice. The cap depends on the model context (16,000 under 100K tokens, 32,000 under 200K, 64,000 above; custom providers default to 128K). Pass --context-tokens to check your setup.",
+      "suggestion": "Keep SKILL.md under about 15,000 characters (about 3,700 CJK characters); move detail into references/ files.",
+      "metadata": {
+        "harness": "openclaw",
+        "effect": "degraded",
+        "verified_version": "2026.10.9",
+        "verified_date": "2026-11-01",
+        "artifact_type": "skill",
+        "coverage": "assessed"
+      },
+      "validators": [
+        "Harness Compatibility"
+      ],
+      "occurrences": [
+        {
+          "occurrence_id": "SEO-f071317bc573534b7704",
+          "validator": "Harness Compatibility",
+          "file_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "line_number": null
+        }
+      ],
+      "occurrence_count": 1
+    },
+    {
+      "finding_id": "SEF-1c8d18218c6884175414",
+      "category": "SECURITY",
+      "severity": "high",
+      "check_name": "Incomplete referenced artifact analysis (AE1)",
+      "message": "analysis-evasion: references/ea-protocol.md (partial)",
+      "suggestion": "Referenced artifact references/ea-protocol.md was not completely inspected (partial). static_parse_limit (static_patterns_tool_misuse) at target lines 77-192: A security-relevant expression could not be fully resolved by the bounded static parser. Review the reported expression and analyzer's parsing limitation; correct the scanner if it misinterprets valid source, then rerun the scan. Keep required references; incomplete analysis is not proof of malicious evasion.",
+      "metadata": {
+        "skillspector_confidence": 1.0,
+        "skillspector_evidence": {
+          "target_path": "references/ea-protocol.md",
+          "target_disposition": "partial",
+          "reasons": [
+            {
+              "reason_code": "static_parse_limit",
+              "phase": "static",
+              "message": "A security-relevant expression could not be fully resolved by the bounded static parser.",
+              "analyzers": [
+                "static_patterns_tool_misuse"
+              ],
+              "start_line": 77,
+              "end_line": 192,
+              "line_source": "parser_diagnostic"
+            }
+          ]
+        },
+        "skillspector_occurrences": [
+          {
+            "file": "SKILL.md",
+            "start_line": 55
+          }
+        ],
+        "artifact_type": "skill",
+        "file_role": "agent_instruction",
+        "applicability": "agent-control-path"
+      },
+      "validators": [
+        "Security Scan"
+      ],
+      "occurrences": [
+        {
+          "occurrence_id": "SEO-e85b3c142feea1bd6f08",
+          "validator": "Security Scan",
+          "file_path": "SKILL.md",
+          "line_number": 55
+        },
+        {
+          "occurrence_id": "SEO-e65510cf3f2e67bfc15c",
+          "validator": "Security Scan",
+          "file_path": "SKILL.md",
+          "line_number": 59
+        },
+        {
+          "occurrence_id": "SEO-28b05e25b29a928c8c69",
+          "validator": "Security Scan",
+          "file_path": "SKILL.md",
+          "line_number": 74
+        },
+        {
+          "occurrence_id": "SEO-94412c36807e9a4fb664",
+          "validator": "Security Scan",
+          "file_path": "SKILL.md",
+          "line_number": 81
+        },
+        {
+          "occurrence_id": "SEO-c45226e8c5862512be4e",
+          "validator": "Security Scan",
+          "file_path": "SKILL.md",
+          "line_number": 132
+        },
+        {
+          "occurrence_id": "SEO-314f79323500e245cb3d",
+          "validator": "Security Scan",
+          "file_path": "SKILL.md",
+          "line_number": 185
+        }
+      ],
+      "occurrence_count": 6
+    },
+    {
+      "finding_id": "SEF-240d32363da995bfdb92",
+      "category": "SECURITY",
+      "severity": "high",
+      "check_name": "Incomplete referenced artifact analysis (AE1)",
+      "message": "analysis-evasion: scripts/orchestrator.mjs (partial)",
+      "suggestion": "Referenced artifact scripts/orchestrator.mjs was not completely inspected (partial). static_parse_limit (static_patterns_tool_misuse) at target lines 117-1289: A security-relevant expression could not be fully resolved by the bounded static parser. Review the reported expression and analyzer's parsing limitation; correct the scanner if it misinterprets valid source, then rerun the scan. Keep required references; incomplete analysis is not proof of malicious evasion.",
+      "metadata": {
+        "skillspector_confidence": 1.0,
+        "skillspector_evidence": {
+          "target_path": "scripts/orchestrator.mjs",
+          "target_disposition": "partial",
+          "reasons": [
+            {
+              "reason_code": "static_parse_limit",
+              "phase": "static",
+              "message": "A security-relevant expression could not be fully resolved by the bounded static parser.",
+              "analyzers": [
+                "static_patterns_tool_misuse"
+              ],
+              "start_line": 117,
+              "end_line": 1289,
+              "line_source": "parser_diagnostic"
+            }
+          ]
+        },
+        "skillspector_occurrences": [
+          {
+            "file": "SKILL.md",
+            "start_line": 30
+          }
+        ],
+        "artifact_type": "skill",
+        "file_role": "agent_instruction",
+        "applicability": "agent-control-path"
+      },
+      "validators": [
+        "Security Scan"
+      ],
+      "occurrences": [
+        {
+          "occurrence_id": "SEO-3f7c10da47936b895c00",
+          "validator": "Security Scan",
+          "file_path": "SKILL.md",
+          "line_number": 30
+        },
+        {
+          "occurrence_id": "SEO-f45bbdc972376d548c27",
+          "validator": "Security Scan",
+          "file_path": "SKILL.md",
+          "line_number": 41
+        },
+        {
+          "occurrence_id": "SEO-6dd3f6285340c661f95d",
+          "validator": "Security Scan",
+          "file_path": "SKILL.md",
+          "line_number": 51
+        },
+        {
+          "occurrence_id": "SEO-880322a4fc4b200f00c7",
+          "validator": "Security Scan",
+          "file_path": "SKILL.md",
+          "line_number": 75
+        },
+        {
+          "occurrence_id": "SEO-e77dd36fbfb14afe5cdc",
+          "validator": "Security Scan",
+          "file_path": "SKILL.md",
+          "line_number": 81
+        },
+        {
+          "occurrence_id": "SEO-f45313c5d51ad65ab856",
+          "validator": "Security Scan",
+          "file_path": "SKILL.md",
+          "line_number": 89
+        },
+        {
+          "occurrence_id": "SEO-096a4aab632f50dcde72",
+          "validator": "Security Scan",
+          "file_path": "SKILL.md",
+          "line_number": 90
+        },
+        {
+          "occurrence_id": "SEO-4f1bb64220be775d81ce",
+          "validator": "Security Scan",
+          "file_path": "SKILL.md",
+          "line_number": 91
+        },
+        {
+          "occurrence_id": "SEO-192549d87c1f8cec7285",
+          "validator": "Security Scan",
+          "file_path": "SKILL.md",
+          "line_number": 92
+        },
+        {
+          "occurrence_id": "SEO-bd76a4d90e2a961b1297",
+          "validator": "Security Scan",
+          "file_path": "SKILL.md",
+          "line_number": 93
+        }
+      ],
+      "occurrence_count": 10
+    },
+    {
+      "finding_id": "SEF-2806cd65715ac118abbe",
+      "category": "SCHEMA",
+      "severity": "info",
+      "check_name": "author_without_email",
+      "message": "Author has no email address: phinnpeng",
+      "suggestion": "A name is accepted as attribution unless the profile requires a contact address (such as 'registry'); then use 'Name <email@example.com>'",
+      "metadata": {
+        "current_author": "phinnpeng",
+        "profile": "default",
+        "shape_ok": false,
+        "domain_ok": false
+      },
+      "validators": [
+        "Schema & Repository Governance"
+      ],
+      "occurrences": [
+        {
+          "occurrence_id": "SEO-2d67f53aa2d4f743174c",
+          "validator": "Schema & Repository Governance",
+          "file_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "line_number": null
+        }
+      ],
+      "occurrence_count": 1
+    },
+    {
+      "finding_id": "SEF-29923f4d680e578e37e3",
+      "category": "SCHEMA",
+      "severity": "low",
+      "check_name": "description_trigger",
+      "message": "Description has no 'Use when ...' trigger; some harnesses show only the first ~60 characters in their skill list",
+      "suggestion": "State when to use the skill within the first 60 characters",
+      "metadata": null,
+      "validators": [
+        "Schema & Repository Governance"
+      ],
+      "occurrences": [
+        {
+          "occurrence_id": "SEO-f2e1299dd43df54ee7f7",
+          "validator": "Schema & Repository Governance",
+          "file_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "line_number": null
+        }
+      ],
+      "occurrence_count": 1
+    },
+    {
+      "finding_id": "SEF-3661379ea9e5c1072875",
+      "category": "HARNESS",
+      "severity": "info",
+      "check_name": "CP-RELOAD",
+      "message": "copilot-cli: New skills appear only after `/skills reload` or a restart; edits to existing skills apply at once.",
+      "suggestion": null,
+      "metadata": {
+        "harness": "copilot-cli",
+        "effect": "advisory",
+        "verified_version": "1.0.105",
+        "verified_date": "2026-11-01",
+        "artifact_type": "skill",
+        "coverage": "assessed"
+      },
+      "validators": [
+        "Harness Compatibility"
+      ],
+      "occurrences": [
+        {
+          "occurrence_id": "SEO-44ad85aca3792815c281",
+          "validator": "Harness Compatibility",
+          "file_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "line_number": null
+        }
+      ],
+      "occurrence_count": 1
+    },
+    {
+      "finding_id": "SEF-37de94f2c46229c6883d",
+      "category": "HARNESS",
+      "severity": "low",
+      "check_name": "PI-HIDDEN",
+      "message": "pi: Kept out of the model's skill list; only the user can load it (/skill:name).",
+      "suggestion": "Remove disable-model-invocation to let the model use this skill on its own.",
+      "metadata": {
+        "harness": "pi",
+        "effect": "degraded",
+        "verified_version": "1.6.0",
+        "verified_date": "2026-11-20",
+        "artifact_type": "skill",
+        "coverage": "assessed"
+      },
+      "validators": [
+        "Harness Compatibility"
+      ],
+      "occurrences": [
+        {
+          "occurrence_id": "SEO-554a75e33a0d87f8cbc5",
+          "validator": "Harness Compatibility",
+          "file_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "line_number": null
+        }
+      ],
+      "occurrence_count": 1
+    },
+    {
+      "finding_id": "SEF-4c25ae38e3fb3f134eb4",
+      "category": "SCHEMA",
+      "severity": "low",
+      "check_name": "unknown_field",
+      "message": "Frontmatter field(s) outside the agentskills.io spec: disable-model-invocation; agent harnesses do not pass them to the model",
+      "suggestion": "Remove them or move them under 'metadata'",
+      "metadata": {
+        "fields": [
+          "disable-model-invocation"
+        ]
+      },
+      "validators": [
+        "Schema & Repository Governance"
+      ],
+      "occurrences": [
+        {
+          "occurrence_id": "SEO-865f2d09a8726d07c0bf",
+          "validator": "Schema & Repository Governance",
+          "file_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "line_number": null
+        }
+      ],
+      "occurrence_count": 1
+    },
+    {
+      "finding_id": "SEF-635254a0e3fe293449d6",
+      "category": "HARNESS",
+      "severity": "info",
+      "check_name": "OW-USER-COPY",
+      "message": "openclaw: A skill also named 'agent-orch' is installed at ~/.agents/skills/agent-orch; OpenClaw uses this project copy, not that one.",
+      "suggestion": "Remove one copy, or give each a unique name.",
+      "metadata": {
+        "harness": "openclaw",
+        "effect": "advisory",
+        "verified_version": "2026.10.9",
+        "verified_date": "2026-11-01",
+        "artifact_type": "skill",
+        "coverage": "assessed"
+      },
+      "validators": [
+        "Harness Compatibility"
+      ],
+      "occurrences": [
+        {
+          "occurrence_id": "SEO-edc21034d15aaa851552",
+          "validator": "Harness Compatibility",
+          "file_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "line_number": null
+        }
+      ],
+      "occurrence_count": 1
+    },
+    {
+      "finding_id": "SEF-943fd088a052a564066e",
+      "category": "HARNESS",
+      "severity": "low",
+      "check_name": "OC-DMI-IGNORED",
+      "message": "opencode: disable-model-invocation is ignored: the model still sees this skill and can use it on its own.",
+      "suggestion": "No equivalent setting in OpenCode; don't rely on it.",
+      "metadata": {
+        "harness": "opencode",
+        "effect": "degraded",
+        "verified_version": "1.19.5",
+        "verified_date": "2026-11-01",
+        "artifact_type": "skill",
+        "coverage": "assessed"
+      },
+      "validators": [
+        "Harness Compatibility"
+      ],
+      "occurrences": [
+        {
+          "occurrence_id": "SEO-ff4d5eb972b2a20d1ab6",
+          "validator": "Harness Compatibility",
+          "file_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "line_number": null
+        }
+      ],
+      "occurrence_count": 1
+    },
+    {
+      "finding_id": "SEF-acec1303f3b500c237ab",
+      "category": "HARNESS",
+      "severity": "info",
+      "check_name": "HM-LINKED-LAYOUT",
+      "message": "hermes: 2 files outside references/, templates/, assets/ and scripts/ (agents, tests) are left out of the skill's file list; the model finds them only if SKILL.md names their paths.",
+      "suggestion": "Move supporting files under references/, templates/, assets/ or scripts/.",
+      "metadata": {
+        "harness": "hermes",
+        "effect": "advisory",
+        "verified_version": "main @ c419cf7c864a (binary reports 2026.9.24)",
+        "verified_date": "2026-11-01",
+        "artifact_type": "skill",
+        "coverage": "assessed"
+      },
+      "validators": [
+        "Harness Compatibility"
+      ],
+      "occurrences": [
+        {
+          "occurrence_id": "SEO-dd8daa5a7c53d67e9e42",
+          "validator": "Harness Compatibility",
+          "file_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "line_number": null
+        }
+      ],
+      "occurrence_count": 1
+    },
+    {
+      "finding_id": "SEF-e0623bdfb91d6bbb829f",
+      "category": "HARNESS",
+      "severity": "info",
+      "check_name": "HM-DESC-60",
+      "message": "hermes: The skill list shows only the first ~60 chars of the description (57 + '...' in 0.16, a word boundary near 59 on main), and the trigger isn't in them.",
+      "suggestion": "Put the trigger (\"Use when \u2026\") in the first 57 characters.",
+      "metadata": {
+        "harness": "hermes",
+        "effect": "advisory",
+        "verified_version": "main @ c419cf7c864a (binary reports 2026.9.24)",
+        "verified_date": "2026-11-01",
+        "artifact_type": "skill",
+        "coverage": "assessed"
+      },
+      "validators": [
+        "Harness Compatibility"
+      ],
+      "occurrences": [
+        {
+          "occurrence_id": "SEO-9290e6bec4ec4d1384b8",
+          "validator": "Harness Compatibility",
+          "file_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "line_number": null
+        }
+      ],
+      "occurrence_count": 1
+    },
+    {
+      "finding_id": "SEF-ff59e733c096b29c418d",
+      "category": "HARNESS",
+      "severity": "low",
+      "check_name": "HM-DMI-IGNORED",
+      "message": "hermes: disable-model-invocation is ignored: the model still sees this skill and can use it on its own.",
+      "suggestion": "No equivalent setting in Hermes; don't rely on it.",
+      "metadata": {
+        "harness": "hermes",
+        "effect": "degraded",
+        "verified_version": "main @ c419cf7c864a (binary reports 2026.9.24)",
+        "verified_date": "2026-11-01",
+        "artifact_type": "skill",
+        "coverage": "assessed"
+      },
+      "validators": [
+        "Harness Compatibility"
+      ],
+      "occurrences": [
+        {
+          "occurrence_id": "SEO-3dbb52123116ab5f3da3",
+          "validator": "Harness Compatibility",
+          "file_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "line_number": null
+        }
+      ],
+      "occurrence_count": 1
+    }
+  ],
+  "message_counts": {
+    "informational": 3,
+    "independent_errors": 1,
+    "independent_warnings": 2
+  },
+  "skills": [
+    {
+      "name": "agent-orch",
+      "passed": false,
+      "issue_count": 30
+    }
+  ],
+  "contributors": [
+    {
+      "author": "Unknown",
+      "items": [
+        {
+          "name": "agent-orch",
+          "passed": false,
+          "issue_count": 30
+        }
+      ],
+      "total_items": 1,
+      "passed_count": 0,
+      "failed_count": 1,
+      "total_issues": 30
+    }
+  ],
+  "top_issues": [
+    {
+      "message": "analysis-evasion",
+      "severity": "high",
+      "total_count": 16,
+      "skills_affected": [
+        "agent-orch"
+      ],
+      "category": "SECURITY",
+      "suggestion": "Referenced artifact scripts/orchestrator.mjs was not completely inspected (partial). static_parse_limit (static_patterns_tool_misuse) at target lines 117-1289: A security-relevant expression could not be fully resolved by the bounded static parser. Review the reported expression and analyzer's parsing limitation; correct the scanner if it misinterprets valid source, then rerun the scan. Keep required references; incomplete analysis is not proof of malicious evasion."
+    },
+    {
+      "message": "Description has no 'Use when ...' trigger; some harnesses show only the first ~60 characters in their skill list",
+      "severity": "low",
+      "total_count": 1,
+      "skills_affected": [
+        "agent-orch"
+      ],
+      "category": "SCHEMA",
+      "suggestion": "State when to use the skill within the first 60 characters"
+    },
+    {
+      "message": "Frontmatter field(s) outside the agentskills.io spec: disable-model-invocation; agent harnesses do not pass them to the model",
+      "severity": "low",
+      "total_count": 1,
+      "skills_affected": [
+        "agent-orch"
+      ],
+      "category": "SCHEMA",
+      "suggestion": "Remove them or move them under 'metadata'"
+    },
+    {
+      "message": "Description doesn't mention WHEN to use this skill",
+      "severity": "low",
+      "total_count": 1,
+      "skills_affected": [
+        "agent-orch"
+      ],
+      "category": "QUALITY",
+      "suggestion": "Add trigger context: 'Use for...', 'When you need to...'"
+    },
+    {
+      "message": "Broad description without negative triggers may cause over-triggering",
+      "severity": "low",
+      "total_count": 1,
+      "skills_affected": [
+        "agent-orch"
+      ],
+      "category": "QUALITY",
+      "suggestion": "Add boundary phrases like 'Do NOT use for...'"
+    },
+    {
+      "message": "hermes: disable-model-invocation is ignored: the model still sees this skill and can use it on its own.",
+      "severity": "low",
+      "total_count": 1,
+      "skills_affected": [
+        "agent-orch"
+      ],
+      "category": "HARNESS",
+      "suggestion": "No equivalent setting in Hermes; don't rely on it."
+    },
+    {
+      "message": "openclaw: SKILL.md reads as 21,612 characters (OpenClaw counts each CJK character as 4 or more), over the read cap for this setup: the read is refused or returns a cut prefix with a truncation notice. The cap depends on the model context (16,000 under 100K tokens, 32,000 under 200K, 64,000 above; custom providers default to 128K). Pass --context-tokens to check your setup.",
+      "severity": "low",
+      "total_count": 1,
+      "skills_affected": [
+        "agent-orch"
+      ],
+      "category": "HARNESS",
+      "suggestion": "Keep SKILL.md under about 15,000 characters (about 3,700 CJK characters); move detail into references/ files."
+    },
+    {
+      "message": "opencode: disable-model-invocation is ignored: the model still sees this skill and can use it on its own.",
+      "severity": "low",
+      "total_count": 1,
+      "skills_affected": [
+        "agent-orch"
+      ],
+      "category": "HARNESS",
+      "suggestion": "No equivalent setting in OpenCode; don't rely on it."
+    },
+    {
+      "message": "pi: Kept out of the model's skill list; only the user can load it (/skill:name).",
+      "severity": "low",
+      "total_count": 1,
+      "skills_affected": [
+        "agent-orch"
+      ],
+      "category": "HARNESS",
+      "suggestion": "Remove disable-model-invocation to let the model use this skill on its own."
+    },
+    {
+      "message": "Author has no email address: phinnpeng",
+      "severity": "info",
+      "total_count": 1,
+      "skills_affected": [
+        "agent-orch"
+      ],
+      "category": "SCHEMA",
+      "suggestion": "A name is accepted as attribution unless the profile requires a contact address (such as 'registry'); then use 'Name <email@example.com>'"
+    },
+    {
+      "message": "copilot-cli: New skills appear only after `/skills reload` or a restart; edits to existing skills apply at once.",
+      "severity": "info",
+      "total_count": 1,
+      "skills_affected": [
+        "agent-orch"
+      ],
+      "category": "HARNESS",
+      "suggestion": null
+    },
+    {
+      "message": "hermes: The skill list shows only the first ~60 chars of the description (57 + '...' in 0.16, a word boundary near 59 on main), and the trigger isn't in them.",
+      "severity": "info",
+      "total_count": 1,
+      "skills_affected": [
+        "agent-orch"
+      ],
+      "category": "HARNESS",
+      "suggestion": "Put the trigger (\"Use when \u2026\") in the first 57 characters."
+    },
+    {
+      "message": "hermes: 2 files outside references/, templates/, assets/ and scripts/ (agents, tests) are left out of the skill's file list; the model finds them only if SKILL.md names their paths.",
+      "severity": "info",
+      "total_count": 1,
+      "skills_affected": [
+        "agent-orch"
+      ],
+      "category": "HARNESS",
+      "suggestion": "Move supporting files under references/, templates/, assets/ or scripts/."
+    },
+    {
+      "message": "openclaw: A skill also named 'agent-orch' is installed at ~/.agents/skills/agent-orch; OpenClaw uses this project copy, not that one.",
+      "severity": "info",
+      "total_count": 1,
+      "skills_affected": [
+        "agent-orch"
+      ],
+      "category": "HARNESS",
+      "suggestion": "Remove one copy, or give each a unique name."
+    },
+    {
+      "message": "opencode: Skill list and text are cached at startup; edits need a restart.",
+      "severity": "info",
+      "total_count": 1,
+      "skills_affected": [
+        "agent-orch"
+      ],
+      "category": "HARNESS",
+      "suggestion": null
+    }
+  ],
+  "results": [
+    {
+      "validator": "Schema & Repository Governance",
+      "description": "Validate SKILL.md frontmatter and repository structure",
+      "passed": true,
+      "status": "passed",
+      "skipped": false,
+      "skip_reason": null,
+      "incomplete_scans": [],
+      "summary": {
+        "files_scanned": 0,
+        "checks_performed": 10,
+        "errors": 0,
+        "warnings": 4,
+        "critical_count": 0,
+        "high_count": 0,
+        "medium_count": 0,
+        "low_count": 2
+      },
+      "finding_counts": {
+        "raw_occurrences": 3,
+        "distinct_occurrences": 3,
+        "unique_findings": 3,
+        "duplicates_removed": 0,
+        "occurrences_grouped": 0,
+        "raw_by_severity": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 2,
+          "info": 1
+        },
+        "unique_by_severity": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 2,
+          "info": 1
+        }
+      },
+      "findings": [
+        {
+          "finding_id": "SEF-2806cd65715ac118abbe",
+          "occurrence_id": "SEO-2d67f53aa2d4f743174c",
+          "category": "SCHEMA",
+          "severity": "info",
+          "check_name": "author_without_email",
+          "message": "Author has no email address: phinnpeng",
+          "file_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "line_number": null,
+          "line_content": "author: phinnpeng",
+          "suggestion": "A name is accepted as attribution unless the profile requires a contact address (such as 'registry'); then use 'Name <email@example.com>'",
+          "metadata": {
+            "current_author": "phinnpeng",
+            "profile": "default",
+            "shape_ok": false,
+            "domain_ok": false
+          }
+        },
+        {
+          "finding_id": "SEF-29923f4d680e578e37e3",
+          "occurrence_id": "SEO-f2e1299dd43df54ee7f7",
+          "category": "SCHEMA",
+          "severity": "low",
+          "check_name": "description_trigger",
+          "message": "Description has no 'Use when ...' trigger; some harnesses show only the first ~60 characters in their skill list",
+          "file_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "line_number": null,
+          "line_content": null,
+          "suggestion": "State when to use the skill within the first 60 characters",
+          "metadata": null
+        },
+        {
+          "finding_id": "SEF-4c25ae38e3fb3f134eb4",
+          "occurrence_id": "SEO-865f2d09a8726d07c0bf",
+          "category": "SCHEMA",
+          "severity": "low",
+          "check_name": "unknown_field",
+          "message": "Frontmatter field(s) outside the agentskills.io spec: disable-model-invocation; agent harnesses do not pass them to the model",
+          "file_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "line_number": null,
+          "line_content": null,
+          "suggestion": "Remove them or move them under 'metadata'",
+          "metadata": {
+            "fields": [
+              "disable-model-invocation"
+            ]
+          }
+        }
+      ],
+      "success_details": [
+        {
+          "check": "manifest_exists",
+          "message": "Found skill manifest: SKILL.md",
+          "metadata": {
+            "file_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md"
+          }
+        },
+        {
+          "check": "frontmatter_valid",
+          "message": "Valid frontmatter for skill 'agent-orch'",
+          "metadata": {
+            "description_length": 119
+          }
+        },
+        {
+          "check": "folder_hierarchy",
+          "message": "Valid general skill structure: skills/agent-orch/",
+          "metadata": null
+        },
+        {
+          "check": "naming_convention",
+          "message": "Folder name 'agent-orch' follows kebab-case convention",
+          "metadata": {
+            "name_length": 10
+          }
+        },
+        {
+          "check": "line_count",
+          "message": "SKILL.md within line limit (187/500)",
+          "metadata": {
+            "line_count": 187,
+            "limit": 500
+          }
+        },
+        {
+          "check": "body_heading",
+          "message": "Body contains a top-level heading",
+          "metadata": null
+        },
+        {
+          "check": "body_recommended_section",
+          "message": "Found recommended section: '## Instructions' (or '## Usage')",
+          "metadata": null
+        },
+        {
+          "check": "body_recommended_section",
+          "message": "Found recommended section: '## Examples'",
+          "metadata": null
+        },
+        {
+          "check": "optional_files",
+          "message": "Found optional supporting files: agents, references, scripts, tests",
+          "metadata": {
+            "files_found": [
+              "agents",
+              "references",
+              "scripts",
+              "tests"
+            ]
+          }
+        },
+        {
+          "check": "name_consistency",
+          "message": "Directory name matches frontmatter: 'agent-orch'",
+          "metadata": null
+        }
+      ],
+      "legacy": {
+        "errors": [],
+        "warnings": [
+          "[SCHEMA-INFO] Author has no email address: phinnpeng in F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "[SCHEMA-LOW] Description has no 'Use when ...' trigger; some harnesses show only the first ~60 characters in their skill list in F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "[SCHEMA-LOW] Frontmatter field(s) outside the agentskills.io spec: disable-model-invocation; agent harnesses do not pass them to the model in F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "Workflow scope: llm skipped. LLM checks disabled by --no-llm."
+        ],
+        "messages": [
+          "[OK] manifest_exists: Found skill manifest: SKILL.md",
+          "[OK] frontmatter_valid: Valid frontmatter for skill 'agent-orch'",
+          "[OK] folder_hierarchy: Valid general skill structure: skills/agent-orch/",
+          "[OK] naming_convention: Folder name 'agent-orch' follows kebab-case convention",
+          "[OK] line_count: SKILL.md within line limit (187/500)",
+          "[OK] body_heading: Body contains a top-level heading",
+          "[OK] body_recommended_section: Found recommended section: '## Instructions' (or '## Usage')",
+          "[OK] body_recommended_section: Found recommended section: '## Examples'",
+          "[OK] optional_files: Found optional supporting files: agents, references, scripts, tests",
+          "[OK] name_consistency: Directory name matches frontmatter: 'agent-orch'"
+        ]
+      },
+      "tier1_required_checks": [
+        "code-integrity",
+        "license",
+        "lint",
+        "pii",
+        "quality",
+        "schema",
+        "security",
+        "unicode",
+        "version"
+      ],
+      "tier1_unscanned_paths": [],
+      "gating": {
+        "tier": 1,
+        "blocking": true
+      },
+      "publication_target": {
+        "skill_name": "agent-orch",
+        "skill_digest": "sha256:3733d64ad872292bf5900ef62d6e473d3839326b9002334f2e993d8401cf117a",
+        "skill_digest_algorithm": "skill-evaluator-source-tree/2"
+      },
+      "publication_evidence": {
+        "schema_version": 1,
+        "producer": "skillevaluator.tier1",
+        "tier": 1,
+        "check_id": "schema"
+      },
+      "workflow": {
+        "tier": 1,
+        "stages": {
+          "validation": {
+            "status": "incomplete"
+          },
+          "llm": {
+            "status": "skipped",
+            "reason": "LLM checks disabled by --no-llm."
+          }
+        }
+      }
+    },
+    {
+      "validator": "Semantic Version Validation",
+      "description": "Validate optional metadata.version labels and require strict bumps",
+      "passed": true,
+      "status": "passed",
+      "skipped": false,
+      "skip_reason": null,
+      "incomplete_scans": [],
+      "summary": {
+        "files_scanned": 0,
+        "checks_performed": 1,
+        "errors": 0,
+        "warnings": 0,
+        "critical_count": 0,
+        "high_count": 0,
+        "medium_count": 0,
+        "low_count": 0
+      },
+      "finding_counts": {
+        "raw_occurrences": 0,
+        "distinct_occurrences": 0,
+        "unique_findings": 0,
+        "duplicates_removed": 0,
+        "occurrences_grouped": 0,
+        "raw_by_severity": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "info": 0
+        },
+        "unique_by_severity": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "info": 0
+        }
+      },
+      "findings": [],
+      "success_details": [
+        {
+          "check": "version_semver",
+          "message": "Valid semantic version: 0.2.0",
+          "metadata": {
+            "version": "0.2.0",
+            "previous_version": null
+          }
+        }
+      ],
+      "legacy": {
+        "errors": [],
+        "warnings": [],
+        "messages": [
+          "[OK] version_semver: Valid semantic version: 0.2.0"
+        ]
+      },
+      "tier1_required_checks": [
+        "code-integrity",
+        "license",
+        "lint",
+        "pii",
+        "quality",
+        "schema",
+        "security",
+        "unicode",
+        "version"
+      ],
+      "tier1_unscanned_paths": [],
+      "gating": {
+        "tier": 1,
+        "blocking": true
+      },
+      "publication_target": {
+        "skill_name": "agent-orch",
+        "skill_digest": "sha256:3733d64ad872292bf5900ef62d6e473d3839326b9002334f2e993d8401cf117a",
+        "skill_digest_algorithm": "skill-evaluator-source-tree/2"
+      },
+      "publication_evidence": {
+        "schema_version": 1,
+        "producer": "skillevaluator.tier1",
+        "tier": 1,
+        "check_id": "version"
+      },
+      "workflow": {
+        "tier": 1,
+        "stages": {
+          "validation": {
+            "status": "incomplete"
+          },
+          "llm": {
+            "status": "skipped",
+            "reason": "LLM checks disabled by --no-llm."
+          }
+        }
+      }
+    },
+    {
+      "validator": "Security Scan",
+      "description": "Detect security vulnerabilities and PII/secrets",
+      "passed": false,
+      "status": "failed",
+      "skipped": false,
+      "skip_reason": null,
+      "incomplete_scans": [
+        "skillspector"
+      ],
+      "reported_incomplete_scans": [
+        "skillspector"
+      ],
+      "scanners": {
+        "skillspector": "2.13.7"
+      },
+      "summary": {
+        "files_scanned": 0,
+        "checks_performed": 0,
+        "errors": 17,
+        "warnings": 0,
+        "critical_count": 0,
+        "high_count": 16,
+        "medium_count": 0,
+        "low_count": 0
+      },
+      "finding_counts": {
+        "raw_occurrences": 16,
+        "distinct_occurrences": 16,
+        "unique_findings": 2,
+        "duplicates_removed": 0,
+        "occurrences_grouped": 14,
+        "raw_by_severity": {
+          "critical": 0,
+          "high": 16,
+          "medium": 0,
+          "low": 0,
+          "info": 0
+        },
+        "unique_by_severity": {
+          "critical": 0,
+          "high": 2,
+          "medium": 0,
+          "low": 0,
+          "info": 0
+        }
+      },
+      "findings": [
+        {
+          "finding_id": "SEF-240d32363da995bfdb92",
+          "occurrence_id": "SEO-3f7c10da47936b895c00",
+          "category": "SECURITY",
+          "severity": "high",
+          "check_name": "Incomplete referenced artifact analysis (AE1)",
+          "message": "analysis-evasion: scripts/orchestrator.mjs (partial)",
+          "file_path": "SKILL.md",
+          "line_number": 30,
+          "line_content": "- Node.js \u2265 18\uff08\u8fd0\u884c `scripts/orchestrator.mjs`\uff0c\u96f6\u7b2c\u4e09\u65b9\u4f9d\u8d56\uff09\u4e0e PATH \u4e2d\u7684 `git`\uff08\u7f16\u6392\u5b50\u4ee3\u7406\u4f7f\u7528\u811a\u672c\u65f6\u8981\u6c42\uff09\u3002",
+          "suggestion": "Referenced artifact scripts/orchestrator.mjs was not completely inspected (partial). static_parse_limit (static_patterns_tool_misuse) at target lines 117-1289: A security-relevant expression could not be fully resolved by the bounded static parser. Review the reported expression and analyzer's parsing limitation; correct the scanner if it misinterprets valid source, then rerun the scan. Keep required references; incomplete analysis is not proof of malicious evasion.",
+          "metadata": {
+            "skillspector_confidence": 1.0,
+            "skillspector_evidence": {
+              "target_path": "scripts/orchestrator.mjs",
+              "target_disposition": "partial",
+              "reasons": [
+                {
+                  "reason_code": "static_parse_limit",
+                  "phase": "static",
+                  "message": "A security-relevant expression could not be fully resolved by the bounded static parser.",
+                  "analyzers": [
+                    "static_patterns_tool_misuse"
+                  ],
+                  "start_line": 117,
+                  "end_line": 1289,
+                  "line_source": "parser_diagnostic"
+                }
+              ]
+            },
+            "skillspector_occurrences": [
+              {
+                "file": "SKILL.md",
+                "start_line": 30
+              }
+            ],
+            "artifact_type": "skill",
+            "file_role": "agent_instruction",
+            "applicability": "agent-control-path"
+          }
+        },
+        {
+          "finding_id": "SEF-240d32363da995bfdb92",
+          "occurrence_id": "SEO-f45bbdc972376d548c27",
+          "category": "SECURITY",
+          "severity": "high",
+          "check_name": "Incomplete referenced artifact analysis (AE1)",
+          "message": "analysis-evasion: scripts/orchestrator.mjs (partial)",
+          "file_path": "SKILL.md",
+          "line_number": 41,
+          "line_content": "\u4e0e worker\uff1b\u6309\u6e05\u5355\u5e76\u53d1\u6d3e\u5355\uff1b\u8f6c\u4ea4\u77ed\u5951\u7ea6\uff1b\u805a\u5408 `NEEDS_DECISION` \u4e00\u8f6e\u95ee\u7528\u6237\u5e76\u56de\u4f20\u7b54\u590d\uff1b\u7b80\u77ed\u6c47\u62a5 | \u8bfb\u4ed3\u5e93\u6216\u957f\u62a5\u544a\uff1b\u62c6\u89e3\uff1b\u5199\u7b80\u62a5\uff1b\u8fd0\u884c `orchestrator.mjs`\uff1b\u8bfb\u5199 `ledger.json`\uff1b\u9a8c\u6536\uff1b\u6c47\u603b\uff1b\u8bfb\u5199 wiki\uff1b\u81ea\u884c\u4fee\u6539\u4efb\u52a1\u5185\u5bb9 |",
+          "suggestion": "Referenced artifact scripts/orchestrator.mjs was not completely inspected (partial). static_parse_limit (static_patterns_tool_misuse) at target lines 117-1289: A security-relevant expression could not be fully resolved by the bounded static parser. Review the reported expression and analyzer's parsing limitation; correct the scanner if it misinterprets valid source, then rerun the scan. Keep required references; incomplete analysis is not proof of malicious evasion.",
+          "metadata": {
+            "skillspector_confidence": 1.0,
+            "skillspector_evidence": {
+              "target_path": "scripts/orchestrator.mjs",
+              "target_disposition": "partial",
+              "reasons": [
+                {
+                  "reason_code": "static_parse_limit",
+                  "phase": "static",
+                  "message": "A security-relevant expression could not be fully resolved by the bounded static parser.",
+                  "analyzers": [
+                    "static_patterns_tool_misuse"
+                  ],
+                  "start_line": 117,
+                  "end_line": 1289,
+                  "line_source": "parser_diagnostic"
+                }
+              ]
+            },
+            "skillspector_occurrences": [
+              {
+                "file": "SKILL.md",
+                "start_line": 41
+              }
+            ],
+            "artifact_type": "skill",
+            "file_role": "agent_instruction",
+            "applicability": "agent-control-path"
+          }
+        },
+        {
+          "finding_id": "SEF-240d32363da995bfdb92",
+          "occurrence_id": "SEO-6dd3f6285340c661f95d",
+          "category": "SECURITY",
+          "severity": "high",
+          "check_name": "Incomplete referenced artifact analysis (AE1)",
+          "message": "analysis-evasion: scripts/orchestrator.mjs (partial)",
+          "file_path": "SKILL.md",
+          "line_number": 51,
+          "line_content": "- **\u72b6\u6001\u6743\u5a01**\uff1a`ledger.json` \u7531\u7f16\u6392\u5b50\u4ee3\u7406\u901a\u8fc7 `scripts/orchestrator.mjs` \u8bfb\u5199\uff1b\u811a\u672c\u5931\u8d25\u65f6\u8bfb\u53d6 stdout JSON \u7684 `error` \u4fee\u590d\u540e\u91cd\u8dd1\uff0c\u7981\u6b62\u9759\u9ed8\u9000\u56de\u624b\u5199\u53f0\u8d26\u3002\u4e3b\u4f1a\u8bdd\u4e0e worker \u4e0d\u78b0\u53f0\u8d26\u3002",
+          "suggestion": "Referenced artifact scripts/orchestrator.mjs was not completely inspected (partial). static_parse_limit (static_patterns_tool_misuse) at target lines 117-1289: A security-relevant expression could not be fully resolved by the bounded static parser. Review the reported expression and analyzer's parsing limitation; correct the scanner if it misinterprets valid source, then rerun the scan. Keep required references; incomplete analysis is not proof of malicious evasion.",
+          "metadata": {
+            "skillspector_confidence": 1.0,
+            "skillspector_evidence": {
+              "target_path": "scripts/orchestrator.mjs",
+              "target_disposition": "partial",
+              "reasons": [
+                {
+                  "reason_code": "static_parse_limit",
+                  "phase": "static",
+                  "message": "A security-relevant expression could not be fully resolved by the bounded static parser.",
+                  "analyzers": [
+                    "static_patterns_tool_misuse"
+                  ],
+                  "start_line": 117,
+                  "end_line": 1289,
+                  "line_source": "parser_diagnostic"
+                }
+              ]
+            },
+            "skillspector_occurrences": [
+              {
+                "file": "SKILL.md",
+                "start_line": 51
+              }
+            ],
+            "artifact_type": "skill",
+            "file_role": "agent_instruction",
+            "applicability": "agent-control-path"
+          }
+        },
+        {
+          "finding_id": "SEF-240d32363da995bfdb92",
+          "occurrence_id": "SEO-880322a4fc4b200f00c7",
+          "category": "SECURITY",
+          "severity": "high",
+          "check_name": "Incomplete referenced artifact analysis (AE1)",
+          "message": "analysis-evasion: scripts/orchestrator.mjs (partial)",
+          "file_path": "SKILL.md",
+          "line_number": 75,
+          "line_content": "2. **\u5224\u6a21\u5f0f\u5e76\u521d\u59cb\u5316**\uff1a`node scripts/orchestrator.mjs init --slug <kebab-slug> [--task-root <dir>]`\uff0c\u8bfb\u8fd4\u56de\u7684 `task_dir`\uff1b\u62c6\u89e3\u540e\u786e\u5b9a\u8f7b\u91cf\u6a21\u5f0f\uff08\u5355\u4efb\u52a1\u65e0\u4f9d\u8d56\u65e0\u5e76\u53d1\uff09\u6216\u6807\u51c6\u6a21\u5f0f\u3002",
+          "suggestion": "Referenced artifact scripts/orchestrator.mjs was not completely inspected (partial). static_parse_limit (static_patterns_tool_misuse) at target lines 117-1289: A security-relevant expression could not be fully resolved by the bounded static parser. Review the reported expression and analyzer's parsing limitation; correct the scanner if it misinterprets valid source, then rerun the scan. Keep required references; incomplete analysis is not proof of malicious evasion.",
+          "metadata": {
+            "skillspector_confidence": 1.0,
+            "skillspector_evidence": {
+              "target_path": "scripts/orchestrator.mjs",
+              "target_disposition": "partial",
+              "reasons": [
+                {
+                  "reason_code": "static_parse_limit",
+                  "phase": "static",
+                  "message": "A security-relevant expression could not be fully resolved by the bounded static parser.",
+                  "analyzers": [
+                    "static_patterns_tool_misuse"
+                  ],
+                  "start_line": 117,
+                  "end_line": 1289,
+                  "line_source": "parser_diagnostic"
+                }
+              ]
+            },
+            "skillspector_occurrences": [
+              {
+                "file": "SKILL.md",
+                "start_line": 75
+              }
+            ],
+            "artifact_type": "skill",
+            "file_role": "agent_instruction",
+            "applicability": "agent-control-path"
+          }
+        },
+        {
+          "finding_id": "SEF-240d32363da995bfdb92",
+          "occurrence_id": "SEO-e77dd36fbfb14afe5cdc",
+          "category": "SECURITY",
+          "severity": "high",
+          "check_name": "Incomplete referenced artifact analysis (AE1)",
+          "message": "analysis-evasion: scripts/orchestrator.mjs (partial)",
+          "file_path": "SKILL.md",
+          "line_number": 81,
+          "line_content": "6. **\u6536\u5c3e**\uff1a\u6807\u51c6\u6a21\u5f0f\u8fd0\u884c `node scripts/orchestrator.mjs report --task-dir <taskDir> [--out summary.md]`\uff1b\u6c47\u603b\u9636\u6bb5\u6309 [references/ea-protocol.md](references/ea-protocol.md) \u66f4\u65b0 ",
+          "suggestion": "Referenced artifact scripts/orchestrator.mjs was not completely inspected (partial). static_parse_limit (static_patterns_tool_misuse) at target lines 117-1289: A security-relevant expression could not be fully resolved by the bounded static parser. Review the reported expression and analyzer's parsing limitation; correct the scanner if it misinterprets valid source, then rerun the scan. Keep required references; incomplete analysis is not proof of malicious evasion.",
+          "metadata": {
+            "skillspector_confidence": 1.0,
+            "skillspector_evidence": {
+              "target_path": "scripts/orchestrator.mjs",
+              "target_disposition": "partial",
+              "reasons": [
+                {
+                  "reason_code": "static_parse_limit",
+                  "phase": "static",
+                  "message": "A security-relevant expression could not be fully resolved by the bounded static parser.",
+                  "analyzers": [
+                    "static_patterns_tool_misuse"
+                  ],
+                  "start_line": 117,
+                  "end_line": 1289,
+                  "line_source": "parser_diagnostic"
+                }
+              ]
+            },
+            "skillspector_occurrences": [
+              {
+                "file": "SKILL.md",
+                "start_line": 81
+              }
+            ],
+            "artifact_type": "skill",
+            "file_role": "agent_instruction",
+            "applicability": "agent-control-path"
+          }
+        },
+        {
+          "finding_id": "SEF-240d32363da995bfdb92",
+          "occurrence_id": "SEO-f45313c5d51ad65ab856",
+          "category": "SECURITY",
+          "severity": "high",
+          "check_name": "Incomplete referenced artifact analysis (AE1)",
+          "message": "analysis-evasion: scripts/orchestrator.mjs (partial)",
+          "file_path": "SKILL.md",
+          "line_number": 89,
+          "line_content": "| `scripts/orchestrator.mjs init` | \u521b\u5efa\u4efb\u52a1\u76ee\u5f55\u3001`ledger.json`\u3001`briefs/reports/verify/inputs` \u4e0e\u5ffd\u7565\u89c4\u5219\uff08\u9ed8\u8ba4 `.git/info/exclude`\uff09 |",
+          "suggestion": "Referenced artifact scripts/orchestrator.mjs was not completely inspected (partial). static_parse_limit (static_patterns_tool_misuse) at target lines 117-1289: A security-relevant expression could not be fully resolved by the bounded static parser. Review the reported expression and analyzer's parsing limitation; correct the scanner if it misinterprets valid source, then rerun the scan. Keep required references; incomplete analysis is not proof of malicious evasion.",
+          "metadata": {
+            "skillspector_confidence": 1.0,
+            "skillspector_evidence": {
+              "target_path": "scripts/orchestrator.mjs",
+              "target_disposition": "partial",
+              "reasons": [
+                {
+                  "reason_code": "static_parse_limit",
+                  "phase": "static",
+                  "message": "A security-relevant expression could not be fully resolved by the bounded static parser.",
+                  "analyzers": [
+                    "static_patterns_tool_misuse"
+                  ],
+                  "start_line": 117,
+                  "end_line": 1289,
+                  "line_source": "parser_diagnostic"
+                }
+              ]
+            },
+            "skillspector_occurrences": [
+              {
+                "file": "SKILL.md",
+                "start_line": 89
+              }
+            ],
+            "artifact_type": "skill",
+            "file_role": "agent_instruction",
+            "applicability": "agent-control-path"
+          }
+        },
+        {
+          "finding_id": "SEF-240d32363da995bfdb92",
+          "occurrence_id": "SEO-096a4aab632f50dcde72",
+          "category": "SECURITY",
+          "severity": "high",
+          "check_name": "Incomplete referenced artifact analysis (AE1)",
+          "message": "analysis-evasion: scripts/orchestrator.mjs (partial)",
+          "file_path": "SKILL.md",
+          "line_number": 90,
+          "line_content": "| `scripts/orchestrator.mjs ledger validate` | \u6821\u9a8c `ledger.json` schema\u3001\u4efb\u52a1\u5f15\u7528\u4e0e\u4f9d\u8d56\u65e0\u73af |",
+          "suggestion": "Referenced artifact scripts/orchestrator.mjs was not completely inspected (partial). static_parse_limit (static_patterns_tool_misuse) at target lines 117-1289: A security-relevant expression could not be fully resolved by the bounded static parser. Review the reported expression and analyzer's parsing limitation; correct the scanner if it misinterprets valid source, then rerun the scan. Keep required references; incomplete analysis is not proof of malicious evasion.",
+          "metadata": {
+            "skillspector_confidence": 1.0,
+            "skillspector_evidence": {
+              "target_path": "scripts/orchestrator.mjs",
+              "target_disposition": "partial",
+              "reasons": [
+                {
+                  "reason_code": "static_parse_limit",
+                  "phase": "static",
+                  "message": "A security-relevant expression could not be fully resolved by the bounded static parser.",
+                  "analyzers": [
+                    "static_patterns_tool_misuse"
+                  ],
+                  "start_line": 117,
+                  "end_line": 1289,
+                  "line_source": "parser_diagnostic"
+                }
+              ]
+            },
+            "skillspector_occurrences": [
+              {
+                "file": "SKILL.md",
+                "start_line": 90
+              }
+            ],
+            "artifact_type": "skill",
+            "file_role": "agent_instruction",
+            "applicability": "agent-control-path"
+          }
+        },
+        {
+          "finding_id": "SEF-240d32363da995bfdb92",
+          "occurrence_id": "SEO-4f1bb64220be775d81ce",
+          "category": "SECURITY",
+          "severity": "high",
+          "check_name": "Incomplete referenced artifact analysis (AE1)",
+          "message": "analysis-evasion: scripts/orchestrator.mjs (partial)",
+          "file_path": "SKILL.md",
+          "line_number": 91,
+          "line_content": "| `scripts/orchestrator.mjs ledger upsert-task` | \u65b0\u589e\u6216\u90e8\u5206\u66f4\u65b0\u4efb\u52a1\uff08\u8f93\u5165 JSON \u653e `inputs/`\uff09\uff1b\u72b6\u6001\u542b `needs_decision` |",
+          "suggestion": "Referenced artifact scripts/orchestrator.mjs was not completely inspected (partial). static_parse_limit (static_patterns_tool_misuse) at target lines 117-1289: A security-relevant expression could not be fully resolved by the bounded static parser. Review the reported expression and analyzer's parsing limitation; correct the scanner if it misinterprets valid source, then rerun the scan. Keep required references; incomplete analysis is not proof of malicious evasion.",
+          "metadata": {
+            "skillspector_confidence": 1.0,
+            "skillspector_evidence": {
+              "target_path": "scripts/orchestrator.mjs",
+              "target_disposition": "partial",
+              "reasons": [
+                {
+                  "reason_code": "static_parse_limit",
+                  "phase": "static",
+                  "message": "A security-relevant expression could not be fully resolved by the bounded static parser.",
+                  "analyzers": [
+                    "static_patterns_tool_misuse"
+                  ],
+                  "start_line": 117,
+                  "end_line": 1289,
+                  "line_source": "parser_diagnostic"
+                }
+              ]
+            },
+            "skillspector_occurrences": [
+              {
+                "file": "SKILL.md",
+                "start_line": 91
+              }
+            ],
+            "artifact_type": "skill",
+            "file_role": "agent_instruction",
+            "applicability": "agent-control-path"
+          }
+        },
+        {
+          "finding_id": "SEF-240d32363da995bfdb92",
+          "occurrence_id": "SEO-192549d87c1f8cec7285",
+          "category": "SECURITY",
+          "severity": "high",
+          "check_name": "Incomplete referenced artifact analysis (AE1)",
+          "message": "analysis-evasion: scripts/orchestrator.mjs (partial)",
+          "file_path": "SKILL.md",
+          "line_number": 92,
+          "line_content": "| `scripts/orchestrator.mjs preflight` | \u8ba1\u7b97\u51b2\u7a81\u3001\u5efa\u8bae\u6ce2\u6b21\u3001`max_parallel` \u4e0e\u4e32\u884c\u5316\u8b66\u544a\uff08\u6807\u51c6\u6a21\u5f0f\uff09 |",
+          "suggestion": "Referenced artifact scripts/orchestrator.mjs was not completely inspected (partial). static_parse_limit (static_patterns_tool_misuse) at target lines 117-1289: A security-relevant expression could not be fully resolved by the bounded static parser. Review the reported expression and analyzer's parsing limitation; correct the scanner if it misinterprets valid source, then rerun the scan. Keep required references; incomplete analysis is not proof of malicious evasion.",
+          "metadata": {
+            "skillspector_confidence": 1.0,
+            "skillspector_evidence": {
+              "target_path": "scripts/orchestrator.mjs",
+              "target_disposition": "partial",
+              "reasons": [
+                {
+                  "reason_code": "static_parse_limit",
+                  "phase": "static",
+                  "message": "A security-relevant expression could not be fully resolved by the bounded static parser.",
+                  "analyzers": [
+                    "static_patterns_tool_misuse"
+                  ],
+                  "start_line": 117,
+                  "end_line": 1289,
+                  "line_source": "parser_diagnostic"
+                }
+              ]
+            },
+            "skillspector_occurrences": [
+              {
+                "file": "SKILL.md",
+                "start_line": 92
+              }
+            ],
+            "artifact_type": "skill",
+            "file_role": "agent_instruction",
+            "applicability": "agent-control-path"
+          }
+        },
+        {
+          "finding_id": "SEF-240d32363da995bfdb92",
+          "occurrence_id": "SEO-bd76a4d90e2a961b1297",
+          "category": "SECURITY",
+          "severity": "high",
+          "check_name": "Incomplete referenced artifact analysis (AE1)",
+          "message": "analysis-evasion: scripts/orchestrator.mjs (partial)",
+          "file_path": "SKILL.md",
+          "line_number": 93,
+          "line_content": "| `scripts/orchestrator.mjs report` | \u751f\u6210 Markdown \u6c47\u603b\uff08\u53ef `--out summary.md`\uff1b\u6807\u51c6\u6a21\u5f0f\uff09 |",
+          "suggestion": "Referenced artifact scripts/orchestrator.mjs was not completely inspected (partial). static_parse_limit (static_patterns_tool_misuse) at target lines 117-1289: A security-relevant expression could not be fully resolved by the bounded static parser. Review the reported expression and analyzer's parsing limitation; correct the scanner if it misinterprets valid source, then rerun the scan. Keep required references; incomplete analysis is not proof of malicious evasion.",
+          "metadata": {
+            "skillspector_confidence": 1.0,
+            "skillspector_evidence": {
+              "target_path": "scripts/orchestrator.mjs",
+              "target_disposition": "partial",
+              "reasons": [
+                {
+                  "reason_code": "static_parse_limit",
+                  "phase": "static",
+                  "message": "A security-relevant expression could not be fully resolved by the bounded static parser.",
+                  "analyzers": [
+                    "static_patterns_tool_misuse"
+                  ],
+                  "start_line": 117,
+                  "end_line": 1289,
+                  "line_source": "parser_diagnostic"
+                }
+              ]
+            },
+            "skillspector_occurrences": [
+              {
+                "file": "SKILL.md",
+                "start_line": 93
+              }
+            ],
+            "artifact_type": "skill",
+            "file_role": "agent_instruction",
+            "applicability": "agent-control-path"
+          }
+        },
+        {
+          "finding_id": "SEF-1c8d18218c6884175414",
+          "occurrence_id": "SEO-e85b3c142feea1bd6f08",
+          "category": "SECURITY",
+          "severity": "high",
+          "check_name": "Incomplete referenced artifact analysis (AE1)",
+          "message": "analysis-evasion: references/ea-protocol.md (partial)",
+          "file_path": "SKILL.md",
+          "line_number": 55,
+          "line_content": "- **wiki**\uff1a\u4f4d\u7f6e `<\u9879\u76ee\u6839>/.agent/agent-orch/wiki/`\uff08\u4e0e\u65e5\u671f\u4efb\u52a1\u76ee\u5f55\u540c\u7ea7\uff0c\u6cbf\u7528\u4efb\u52a1\u6839\u5ffd\u7565\u89c4\u5219\uff0c\u4e0d\u5165\u5e93\uff1b\u9879\u76ee\u5df2\u6709\u7ea6\u5b9a\u5171\u4eab wiki \u65f6\u4f18\u5148\u7528\u5b83\uff09\u3002\u53ea\u7531\u7f16\u6392\u5b50\u4ee3\u7406\u8bfb\u5199\uff1b\u89c4\u8303\u89c1 [references/ea-protocol.md](references/ea-protocol.md)\u3002",
+          "suggestion": "Referenced artifact references/ea-protocol.md was not completely inspected (partial). static_parse_limit (static_patterns_tool_misuse) at target lines 77-192: A security-relevant expression could not be fully resolved by the bounded static parser. Review the reported expression and analyzer's parsing limitation; correct the scanner if it misinterprets valid source, then rerun the scan. Keep required references; incomplete analysis is not proof of malicious evasion.",
+          "metadata": {
+            "skillspector_confidence": 1.0,
+            "skillspector_evidence": {
+              "target_path": "references/ea-protocol.md",
+              "target_disposition": "partial",
+              "reasons": [
+                {
+                  "reason_code": "static_parse_limit",
+                  "phase": "static",
+                  "message": "A security-relevant expression could not be fully resolved by the bounded static parser.",
+                  "analyzers": [
+                    "static_patterns_tool_misuse"
+                  ],
+                  "start_line": 77,
+                  "end_line": 192,
+                  "line_source": "parser_diagnostic"
+                }
+              ]
+            },
+            "skillspector_occurrences": [
+              {
+                "file": "SKILL.md",
+                "start_line": 55
+              }
+            ],
+            "artifact_type": "skill",
+            "file_role": "agent_instruction",
+            "applicability": "agent-control-path"
+          }
+        },
+        {
+          "finding_id": "SEF-1c8d18218c6884175414",
+          "occurrence_id": "SEO-e65510cf3f2e67bfc15c",
+          "category": "SECURITY",
+          "severity": "high",
+          "check_name": "Incomplete referenced artifact analysis (AE1)",
+          "message": "analysis-evasion: references/ea-protocol.md (partial)",
+          "file_path": "SKILL.md",
+          "line_number": 59,
+          "line_content": "\u5b8c\u6574\u89d2\u8272\u804c\u8d23\u3001\u77ed\u5951\u7ea6\u6837\u4f8b\u3001\u63d0\u793a\u6a21\u677f\u3001\u51b3\u7b56\u56de\u8def\u4e0e wiki \u89c4\u8303\u89c1 [references/ea-protocol.md](references/ea-protocol.md)\u3002",
+          "suggestion": "Referenced artifact references/ea-protocol.md was not completely inspected (partial). static_parse_limit (static_patterns_tool_misuse) at target lines 77-192: A security-relevant expression could not be fully resolved by the bounded static parser. Review the reported expression and analyzer's parsing limitation; correct the scanner if it misinterprets valid source, then rerun the scan. Keep required references; incomplete analysis is not proof of malicious evasion.",
+          "metadata": {
+            "skillspector_confidence": 1.0,
+            "skillspector_evidence": {
+              "target_path": "references/ea-protocol.md",
+              "target_disposition": "partial",
+              "reasons": [
+                {
+                  "reason_code": "static_parse_limit",
+                  "phase": "static",
+                  "message": "A security-relevant expression could not be fully resolved by the bounded static parser.",
+                  "analyzers": [
+                    "static_patterns_tool_misuse"
+                  ],
+                  "start_line": 77,
+                  "end_line": 192,
+                  "line_source": "parser_diagnostic"
+                }
+              ]
+            },
+            "skillspector_occurrences": [
+              {
+                "file": "SKILL.md",
+                "start_line": 59
+              }
+            ],
+            "artifact_type": "skill",
+            "file_role": "agent_instruction",
+            "applicability": "agent-control-path"
+          }
+        },
+        {
+          "finding_id": "SEF-1c8d18218c6884175414",
+          "occurrence_id": "SEO-28b05e25b29a928c8c69",
+          "category": "SECURITY",
+          "severity": "high",
+          "check_name": "Incomplete referenced artifact analysis (AE1)",
+          "message": "analysis-evasion: references/ea-protocol.md (partial)",
+          "file_path": "SKILL.md",
+          "line_number": 74,
+          "line_content": "1. **\u542f\u52a8/\u6062\u590d**\uff1a\u8bfb\u53d6\u6280\u80fd\u76ee\u5f55\u7684 `SKILL.md`\u3001`references/ea-protocol.md`\u3001`references/conflict-and-batches.md`\u3001`references/scripts.md` \u4e0e `wiki/index.md`\uff1b\u7eed\u6d3e\u65f6\u5148\u68c0\u67e5 `task_dir` \u4e2d `",
+          "suggestion": "Referenced artifact references/ea-protocol.md was not completely inspected (partial). static_parse_limit (static_patterns_tool_misuse) at target lines 77-192: A security-relevant expression could not be fully resolved by the bounded static parser. Review the reported expression and analyzer's parsing limitation; correct the scanner if it misinterprets valid source, then rerun the scan. Keep required references; incomplete analysis is not proof of malicious evasion.",
+          "metadata": {
+            "skillspector_confidence": 1.0,
+            "skillspector_evidence": {
+              "target_path": "references/ea-protocol.md",
+              "target_disposition": "partial",
+              "reasons": [
+                {
+                  "reason_code": "static_parse_limit",
+                  "phase": "static",
+                  "message": "A security-relevant expression could not be fully resolved by the bounded static parser.",
+                  "analyzers": [
+                    "static_patterns_tool_misuse"
+                  ],
+                  "start_line": 77,
+                  "end_line": 192,
+                  "line_source": "parser_diagnostic"
+                }
+              ]
+            },
+            "skillspector_occurrences": [
+              {
+                "file": "SKILL.md",
+                "start_line": 74
+              }
+            ],
+            "artifact_type": "skill",
+            "file_role": "agent_instruction",
+            "applicability": "agent-control-path"
+          }
+        },
+        {
+          "finding_id": "SEF-1c8d18218c6884175414",
+          "occurrence_id": "SEO-94412c36807e9a4fb664",
+          "category": "SECURITY",
+          "severity": "high",
+          "check_name": "Incomplete referenced artifact analysis (AE1)",
+          "message": "analysis-evasion: references/ea-protocol.md (partial)",
+          "file_path": "SKILL.md",
+          "line_number": 81,
+          "line_content": "port --task-dir <taskDir> [--out summary.md]`\uff1b\u6c47\u603b\u9636\u6bb5\u6309 [references/ea-protocol.md](references/ea-protocol.md) \u66f4\u65b0 wiki\uff08\u4ec5\u8bb0\u53ef\u590d\u7528\u5185\u5bb9\uff0c\u65e0\u5185\u5bb9\u5219\u8df3\u8fc7\uff09\uff1b\u8fd4\u56de `FINAL`\uff0c\u9644 `task_dir`\u3001`repo",
+          "suggestion": "Referenced artifact references/ea-protocol.md was not completely inspected (partial). static_parse_limit (static_patterns_tool_misuse) at target lines 77-192: A security-relevant expression could not be fully resolved by the bounded static parser. Review the reported expression and analyzer's parsing limitation; correct the scanner if it misinterprets valid source, then rerun the scan. Keep required references; incomplete analysis is not proof of malicious evasion.",
+          "metadata": {
+            "skillspector_confidence": 1.0,
+            "skillspector_evidence": {
+              "target_path": "references/ea-protocol.md",
+              "target_disposition": "partial",
+              "reasons": [
+                {
+                  "reason_code": "static_parse_limit",
+                  "phase": "static",
+                  "message": "A security-relevant expression could not be fully resolved by the bounded static parser.",
+                  "analyzers": [
+                    "static_patterns_tool_misuse"
+                  ],
+                  "start_line": 77,
+                  "end_line": 192,
+                  "line_source": "parser_diagnostic"
+                }
+              ]
+            },
+            "skillspector_occurrences": [
+              {
+                "file": "SKILL.md",
+                "start_line": 81
+              }
+            ],
+            "artifact_type": "skill",
+            "file_role": "agent_instruction",
+            "applicability": "agent-control-path"
+          }
+        },
+        {
+          "finding_id": "SEF-1c8d18218c6884175414",
+          "occurrence_id": "SEO-c45226e8c5862512be4e",
+          "category": "SECURITY",
+          "severity": "high",
+          "check_name": "Incomplete referenced artifact analysis (AE1)",
+          "message": "analysis-evasion: references/ea-protocol.md (partial)",
+          "file_path": "SKILL.md",
+          "line_number": 132,
+          "line_content": "**\u7f16\u6392\u5b50\u4ee3\u7406 \u2192 \u4e3b\u4f1a\u8bdd\u77ed\u5951\u7ea6**\uff1a`kind` \u4e3a `DISPATCH` / `NEEDS_DECISION` / `BLOCKED` / `FINAL`\uff0c\u53ea\u5e26\u8def\u5f84\u4e0e\u5355\u884c\u6458\u8981\uff1b\u5b57\u6bb5\u89c1 [references/ea-protocol.md](references/ea-protocol.md)\u3002",
+          "suggestion": "Referenced artifact references/ea-protocol.md was not completely inspected (partial). static_parse_limit (static_patterns_tool_misuse) at target lines 77-192: A security-relevant expression could not be fully resolved by the bounded static parser. Review the reported expression and analyzer's parsing limitation; correct the scanner if it misinterprets valid source, then rerun the scan. Keep required references; incomplete analysis is not proof of malicious evasion.",
+          "metadata": {
+            "skillspector_confidence": 1.0,
+            "skillspector_evidence": {
+              "target_path": "references/ea-protocol.md",
+              "target_disposition": "partial",
+              "reasons": [
+                {
+                  "reason_code": "static_parse_limit",
+                  "phase": "static",
+                  "message": "A security-relevant expression could not be fully resolved by the bounded static parser.",
+                  "analyzers": [
+                    "static_patterns_tool_misuse"
+                  ],
+                  "start_line": 77,
+                  "end_line": 192,
+                  "line_source": "parser_diagnostic"
+                }
+              ]
+            },
+            "skillspector_occurrences": [
+              {
+                "file": "SKILL.md",
+                "start_line": 132
+              }
+            ],
+            "artifact_type": "skill",
+            "file_role": "agent_instruction",
+            "applicability": "agent-control-path"
+          }
+        },
+        {
+          "finding_id": "SEF-1c8d18218c6884175414",
+          "occurrence_id": "SEO-314f79323500e245cb3d",
+          "category": "SECURITY",
+          "severity": "high",
+          "check_name": "Incomplete referenced artifact analysis (AE1)",
+          "message": "analysis-evasion: references/ea-protocol.md (partial)",
+          "file_path": "SKILL.md",
+          "line_number": 185,
+          "line_content": "- \u89d2\u8272\u534f\u8bae\u3001\u77ed\u5951\u7ea6\u6837\u4f8b\u3001\u63d0\u793a\u6a21\u677f\u3001\u51b3\u7b56\u56de\u8def\u4e0e wiki \u89c4\u8303\uff1a[references/ea-protocol.md](references/ea-protocol.md)",
+          "suggestion": "Referenced artifact references/ea-protocol.md was not completely inspected (partial). static_parse_limit (static_patterns_tool_misuse) at target lines 77-192: A security-relevant expression could not be fully resolved by the bounded static parser. Review the reported expression and analyzer's parsing limitation; correct the scanner if it misinterprets valid source, then rerun the scan. Keep required references; incomplete analysis is not proof of malicious evasion.",
+          "metadata": {
+            "skillspector_confidence": 1.0,
+            "skillspector_evidence": {
+              "target_path": "references/ea-protocol.md",
+              "target_disposition": "partial",
+              "reasons": [
+                {
+                  "reason_code": "static_parse_limit",
+                  "phase": "static",
+                  "message": "A security-relevant expression could not be fully resolved by the bounded static parser.",
+                  "analyzers": [
+                    "static_patterns_tool_misuse"
+                  ],
+                  "start_line": 77,
+                  "end_line": 192,
+                  "line_source": "parser_diagnostic"
+                }
+              ]
+            },
+            "skillspector_occurrences": [
+              {
+                "file": "SKILL.md",
+                "start_line": 185
+              }
+            ],
+            "artifact_type": "skill",
+            "file_role": "agent_instruction",
+            "applicability": "agent-control-path"
+          }
+        }
+      ],
+      "success_details": [],
+      "legacy": {
+        "errors": [
+          "skillspector JSON field 'analysis_completeness' reports incomplete analysis (status 'partial'): SKILL.md:41 [reference_resolution; reference_missing]; SKILL.md:51 [reference_resolution; reference_missing]; SKILL.md:52 [reference_resolution; reference_missing]; and 14 more (incomplete files by reason: static_parse_limit 3, reference_missing 1); security scan did not complete",
+          "[SECURITY-HIGH] analysis-evasion: scripts/orchestrator.mjs (partial) in SKILL.md:30",
+          "[SECURITY-HIGH] analysis-evasion: scripts/orchestrator.mjs (partial) in SKILL.md:41",
+          "[SECURITY-HIGH] analysis-evasion: scripts/orchestrator.mjs (partial) in SKILL.md:51",
+          "[SECURITY-HIGH] analysis-evasion: scripts/orchestrator.mjs (partial) in SKILL.md:75",
+          "[SECURITY-HIGH] analysis-evasion: scripts/orchestrator.mjs (partial) in SKILL.md:81",
+          "[SECURITY-HIGH] analysis-evasion: scripts/orchestrator.mjs (partial) in SKILL.md:89",
+          "[SECURITY-HIGH] analysis-evasion: scripts/orchestrator.mjs (partial) in SKILL.md:90",
+          "[SECURITY-HIGH] analysis-evasion: scripts/orchestrator.mjs (partial) in SKILL.md:91",
+          "[SECURITY-HIGH] analysis-evasion: scripts/orchestrator.mjs (partial) in SKILL.md:92",
+          "[SECURITY-HIGH] analysis-evasion: scripts/orchestrator.mjs (partial) in SKILL.md:93",
+          "[SECURITY-HIGH] analysis-evasion: references/ea-protocol.md (partial) in SKILL.md:55",
+          "[SECURITY-HIGH] analysis-evasion: references/ea-protocol.md (partial) in SKILL.md:59",
+          "[SECURITY-HIGH] analysis-evasion: references/ea-protocol.md (partial) in SKILL.md:74",
+          "[SECURITY-HIGH] analysis-evasion: references/ea-protocol.md (partial) in SKILL.md:81",
+          "[SECURITY-HIGH] analysis-evasion: references/ea-protocol.md (partial) in SKILL.md:132",
+          "[SECURITY-HIGH] analysis-evasion: references/ea-protocol.md (partial) in SKILL.md:185"
+        ],
+        "warnings": [],
+        "messages": []
+      },
+      "tier1_required_checks": [
+        "code-integrity",
+        "license",
+        "lint",
+        "pii",
+        "quality",
+        "schema",
+        "security",
+        "unicode",
+        "version"
+      ],
+      "tier1_unscanned_paths": [],
+      "skillspector_version": "2.13.7",
+      "skillspector_completeness": {
+        "records": [
+          {
+            "stage": "skillspector",
+            "reported_status": "partial",
+            "ledger_exceptions": [
+              {
+                "path": "SKILL.md",
+                "phase": "reference_resolution",
+                "reason_code": "reference_missing",
+                "start_line": 41,
+                "end_line": 41
+              },
+              {
+                "path": "SKILL.md",
+                "phase": "reference_resolution",
+                "reason_code": "reference_missing",
+                "start_line": 51,
+                "end_line": 51
+              },
+              {
+                "path": "SKILL.md",
+                "phase": "reference_resolution",
+                "reason_code": "reference_missing",
+                "start_line": 52,
+                "end_line": 52
+              },
+              {
+                "path": "SKILL.md",
+                "phase": "reference_resolution",
+                "reason_code": "reference_missing",
+                "start_line": 54,
+                "end_line": 54
+              },
+              {
+                "path": "SKILL.md",
+                "phase": "reference_resolution",
+                "reason_code": "reference_missing",
+                "start_line": 69,
+                "end_line": 69
+              },
+              {
+                "path": "SKILL.md",
+                "phase": "reference_resolution",
+                "reason_code": "reference_missing",
+                "start_line": 74,
+                "end_line": 74
+              },
+              {
+                "path": "SKILL.md",
+                "phase": "reference_resolution",
+                "reason_code": "reference_missing",
+                "start_line": 89,
+                "end_line": 89
+              },
+              {
+                "path": "SKILL.md",
+                "phase": "reference_resolution",
+                "reason_code": "reference_missing",
+                "start_line": 90,
+                "end_line": 90
+              },
+              {
+                "path": "SKILL.md",
+                "phase": "reference_resolution",
+                "reason_code": "reference_missing",
+                "start_line": 113,
+                "end_line": 113
+              },
+              {
+                "path": "SKILL.md",
+                "phase": "reference_resolution",
+                "reason_code": "reference_missing",
+                "start_line": 116,
+                "end_line": 116
+              },
+              {
+                "path": "SKILL.md",
+                "phase": "reference_resolution",
+                "reason_code": "reference_missing",
+                "start_line": 146,
+                "end_line": 146
+              },
+              {
+                "path": "SKILL.md",
+                "phase": "reference_resolution",
+                "reason_code": "reference_missing",
+                "start_line": 156,
+                "end_line": 156
+              },
+              {
+                "path": "SKILL.md",
+                "phase": "reference_resolution",
+                "reason_code": "reference_missing",
+                "start_line": 180,
+                "end_line": 180
+              },
+              {
+                "path": "SKILL.md",
+                "phase": "reference_resolution",
+                "reason_code": "reference_missing",
+                "start_line": 187,
+                "end_line": 187
+              },
+              {
+                "path": "references/ea-protocol.md",
+                "phase": "static",
+                "reason_code": "static_parse_limit",
+                "analyzers": [
+                  "static_patterns_tool_misuse"
+                ],
+                "omitted_analyzers": 0,
+                "parser_diagnostic": {
+                  "cause": "boundary_unresolved",
+                  "check": "command_word_boundary",
+                  "unchecked_scope": "command_word",
+                  "start_line": 77,
+                  "end_line": 192,
+                  "full_input_checked": true
+                }
+              },
+              {
+                "path": "scripts/orchestrator.mjs",
+                "phase": "static",
+                "reason_code": "static_parse_limit",
+                "analyzers": [
+                  "static_patterns_tool_misuse"
+                ],
+                "omitted_analyzers": 0,
+                "parser_diagnostic": {
+                  "cause": "runtime_dependent",
+                  "check": "command_string_runtime",
+                  "unchecked_scope": "remaining_input",
+                  "start_line": 117,
+                  "end_line": 1289,
+                  "full_input_checked": false
+                }
+              },
+              {
+                "path": "tests/orchestrator.test.mjs",
+                "phase": "static",
+                "reason_code": "static_parse_limit",
+                "analyzers": [
+                  "static_patterns_tool_misuse"
+                ],
+                "omitted_analyzers": 0,
+                "parser_diagnostic": {
+                  "cause": "runtime_dependent",
+                  "check": "command_string_runtime",
+                  "unchecked_scope": "remaining_input",
+                  "start_line": 13,
+                  "end_line": 130,
+                  "full_input_checked": false
+                }
+              }
+            ],
+            "limitations": [
+              "Analyzer static_patterns_tool_misuse status: degraded."
+            ],
+            "omitted_exceptions": 0,
+            "ledger_rows_retained": 17,
+            "ledger_rows_total": 17,
+            "omitted_limitations": 0
+          }
+        ],
+        "omitted_records": 0
+      },
+      "gate_failures": [
+        "skillspector JSON field 'analysis_completeness' reports incomplete analysis (status 'partial'): SKILL.md:41 [reference_resolution; reference_missing]; SKILL.md:51 [reference_resolution; reference_missing]; SKILL.md:52 [reference_resolution; reference_missing]; and 14 more (incomplete files by reason: static_parse_limit 3, reference_missing 1); security scan did not complete"
+      ],
+      "skillspector_applicability": {
+        "artifact_type": "skill",
+        "kept_issues": 16,
+        "suppressed_inapplicable_issues": 0,
+        "suppressed_by_file_role": {},
+        "raw_risk_score": 43,
+        "applicable_risk_score": 43
+      },
+      "skillspector_reference_summary": {
+        "affected_artifacts": 2,
+        "reference_occurrences": 16,
+        "reference_occurrences_truncated": false
+      },
+      "gating": {
+        "tier": 1,
+        "blocking": true
+      },
+      "publication_target": {
+        "skill_name": "agent-orch",
+        "skill_digest": "sha256:3733d64ad872292bf5900ef62d6e473d3839326b9002334f2e993d8401cf117a",
+        "skill_digest_algorithm": "skill-evaluator-source-tree/2"
+      },
+      "publication_evidence": {
+        "schema_version": 1,
+        "producer": "skillevaluator.tier1",
+        "tier": 1,
+        "check_id": "security"
+      },
+      "workflow": {
+        "tier": 1,
+        "stages": {
+          "validation": {
+            "status": "incomplete"
+          },
+          "llm": {
+            "status": "skipped",
+            "reason": "LLM checks disabled by --no-llm."
+          }
+        }
+      }
+    },
+    {
+      "validator": "PII Scan",
+      "description": "Detect PII and local identifiers",
+      "passed": true,
+      "status": "passed",
+      "skipped": false,
+      "skip_reason": null,
+      "incomplete_scans": [],
+      "summary": {
+        "files_scanned": 5,
+        "checks_performed": 2,
+        "errors": 0,
+        "warnings": 0,
+        "critical_count": 0,
+        "high_count": 0,
+        "medium_count": 0,
+        "low_count": 0
+      },
+      "finding_counts": {
+        "raw_occurrences": 0,
+        "distinct_occurrences": 0,
+        "unique_findings": 0,
+        "duplicates_removed": 0,
+        "occurrences_grouped": 0,
+        "raw_by_severity": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "info": 0
+        },
+        "unique_by_severity": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "info": 0
+        }
+      },
+      "findings": [],
+      "success_details": [
+        {
+          "check": "pii_scan_start",
+          "message": "Scanning 5 files for PII",
+          "metadata": {
+            "file_count": 5
+          }
+        },
+        {
+          "check": "pii_detection",
+          "message": "No PII detected in 5 files (emails, SSNs, phone numbers, paths)",
+          "metadata": {
+            "files_scanned": 5
+          }
+        }
+      ],
+      "legacy": {
+        "errors": [],
+        "warnings": [],
+        "messages": [
+          "[OK] pii_scan_start: Scanning 5 files for PII",
+          "[OK] pii_detection: No PII detected in 5 files (emails, SSNs, phone numbers, paths)"
+        ]
+      },
+      "tier1_required_checks": [
+        "code-integrity",
+        "license",
+        "lint",
+        "pii",
+        "quality",
+        "schema",
+        "security",
+        "unicode",
+        "version"
+      ],
+      "tier1_unscanned_paths": [],
+      "gating": {
+        "tier": 1,
+        "blocking": true
+      },
+      "publication_target": {
+        "skill_name": "agent-orch",
+        "skill_digest": "sha256:3733d64ad872292bf5900ef62d6e473d3839326b9002334f2e993d8401cf117a",
+        "skill_digest_algorithm": "skill-evaluator-source-tree/2"
+      },
+      "publication_evidence": {
+        "schema_version": 1,
+        "producer": "skillevaluator.tier1",
+        "tier": 1,
+        "check_id": "pii"
+      },
+      "workflow": {
+        "tier": 1,
+        "stages": {
+          "validation": {
+            "status": "incomplete"
+          },
+          "llm": {
+            "status": "skipped",
+            "reason": "LLM checks disabled by --no-llm."
+          }
+        }
+      }
+    },
+    {
+      "validator": "License Compliance",
+      "description": "Validate license compliance for Skills, Rules, and Workflows",
+      "passed": true,
+      "status": "passed",
+      "skipped": false,
+      "skip_reason": null,
+      "incomplete_scans": [],
+      "summary": {
+        "files_scanned": 0,
+        "checks_performed": 1,
+        "errors": 0,
+        "warnings": 1,
+        "critical_count": 0,
+        "high_count": 0,
+        "medium_count": 0,
+        "low_count": 0
+      },
+      "finding_counts": {
+        "raw_occurrences": 0,
+        "distinct_occurrences": 0,
+        "unique_findings": 0,
+        "duplicates_removed": 0,
+        "occurrences_grouped": 0,
+        "raw_by_severity": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "info": 0
+        },
+        "unique_by_severity": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "info": 0
+        }
+      },
+      "findings": [],
+      "success_details": [
+        {
+          "check": "license_compliance",
+          "message": "License compliance scan completed (not detected)",
+          "metadata": {
+            "license_status": "not_detected"
+          }
+        }
+      ],
+      "legacy": {
+        "errors": [],
+        "warnings": [
+          "No license information found - manual review required. Add a LICENSE file or 'license' field in frontmatter."
+        ],
+        "messages": [
+          "No license detected in any tier",
+          "[OK] license_compliance: License compliance scan completed (not detected)"
+        ]
+      },
+      "tier1_required_checks": [
+        "code-integrity",
+        "license",
+        "lint",
+        "pii",
+        "quality",
+        "schema",
+        "security",
+        "unicode",
+        "version"
+      ],
+      "tier1_unscanned_paths": [],
+      "gating": {
+        "tier": 1,
+        "blocking": true
+      },
+      "publication_target": {
+        "skill_name": "agent-orch",
+        "skill_digest": "sha256:3733d64ad872292bf5900ef62d6e473d3839326b9002334f2e993d8401cf117a",
+        "skill_digest_algorithm": "skill-evaluator-source-tree/2"
+      },
+      "publication_evidence": {
+        "schema_version": 1,
+        "producer": "skillevaluator.tier1",
+        "tier": 1,
+        "check_id": "license"
+      },
+      "workflow": {
+        "tier": 1,
+        "stages": {
+          "validation": {
+            "status": "incomplete"
+          },
+          "llm": {
+            "status": "skipped",
+            "reason": "LLM checks disabled by --no-llm."
+          }
+        }
+      }
+    },
+    {
+      "validator": "Code Risk Analysis",
+      "description": "Static code analysis using Bandit and packaged Semgrep rules",
+      "passed": true,
+      "status": "passed",
+      "skipped": false,
+      "skip_reason": null,
+      "incomplete_scans": [],
+      "summary": {
+        "files_scanned": 0,
+        "checks_performed": 0,
+        "errors": 0,
+        "warnings": 0,
+        "critical_count": 0,
+        "high_count": 0,
+        "medium_count": 0,
+        "low_count": 0
+      },
+      "finding_counts": {
+        "raw_occurrences": 0,
+        "distinct_occurrences": 0,
+        "unique_findings": 0,
+        "duplicates_removed": 0,
+        "occurrences_grouped": 0,
+        "raw_by_severity": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "info": 0
+        },
+        "unique_by_severity": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "info": 0
+        }
+      },
+      "findings": [],
+      "success_details": [],
+      "legacy": {
+        "errors": [],
+        "warnings": [],
+        "messages": [
+          "Found 0 Python, 0 Shell, 2 JavaScript/TypeScript files",
+          "Semgrep not installed; skipped. Optional; install separately with: uv tool install semgrep"
+        ]
+      },
+      "tier1_required_checks": [
+        "code-integrity",
+        "license",
+        "lint",
+        "pii",
+        "quality",
+        "schema",
+        "security",
+        "unicode",
+        "version"
+      ],
+      "tier1_unscanned_paths": [],
+      "gating": {
+        "tier": 1,
+        "blocking": true
+      },
+      "publication_target": {
+        "skill_name": "agent-orch",
+        "skill_digest": "sha256:3733d64ad872292bf5900ef62d6e473d3839326b9002334f2e993d8401cf117a",
+        "skill_digest_algorithm": "skill-evaluator-source-tree/2"
+      },
+      "publication_evidence": {
+        "schema_version": 1,
+        "producer": "skillevaluator.tier1",
+        "tier": 1,
+        "check_id": "code-integrity"
+      },
+      "workflow": {
+        "tier": 1,
+        "stages": {
+          "validation": {
+            "status": "incomplete"
+          },
+          "llm": {
+            "status": "skipped",
+            "reason": "LLM checks disabled by --no-llm."
+          }
+        }
+      }
+    },
+    {
+      "validator": "Secrets Detection",
+      "description": "Detect hardcoded secrets, API keys, and credentials using Gitleaks",
+      "passed": true,
+      "status": "passed",
+      "skipped": false,
+      "skip_reason": null,
+      "incomplete_scans": [],
+      "scanners": {
+        "gitleaks": "8.30.1"
+      },
+      "summary": {
+        "files_scanned": 0,
+        "checks_performed": 1,
+        "errors": 0,
+        "warnings": 0,
+        "critical_count": 0,
+        "high_count": 0,
+        "medium_count": 0,
+        "low_count": 0
+      },
+      "finding_counts": {
+        "raw_occurrences": 0,
+        "distinct_occurrences": 0,
+        "unique_findings": 0,
+        "duplicates_removed": 0,
+        "occurrences_grouped": 0,
+        "raw_by_severity": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "info": 0
+        },
+        "unique_by_severity": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "info": 0
+        }
+      },
+      "findings": [],
+      "success_details": [
+        {
+          "check": "gitleaks",
+          "message": "No secrets detected by Gitleaks",
+          "metadata": null
+        }
+      ],
+      "legacy": {
+        "errors": [],
+        "warnings": [],
+        "messages": [
+          "[OK] gitleaks: No secrets detected by Gitleaks"
+        ]
+      },
+      "tier1_required_checks": [
+        "code-integrity",
+        "license",
+        "lint",
+        "pii",
+        "quality",
+        "schema",
+        "security",
+        "unicode",
+        "version"
+      ],
+      "tier1_unscanned_paths": [],
+      "gating": {
+        "tier": 1,
+        "blocking": true
+      },
+      "publication_target": {
+        "skill_name": "agent-orch",
+        "skill_digest": "sha256:3733d64ad872292bf5900ef62d6e473d3839326b9002334f2e993d8401cf117a",
+        "skill_digest_algorithm": "skill-evaluator-source-tree/2"
+      },
+      "publication_evidence": {
+        "schema_version": 1,
+        "producer": "skillevaluator.tier1",
+        "tier": 1,
+        "check_id": "code-integrity"
+      },
+      "workflow": {
+        "tier": 1,
+        "stages": {
+          "validation": {
+            "status": "incomplete"
+          },
+          "llm": {
+            "status": "skipped",
+            "reason": "LLM checks disabled by --no-llm."
+          }
+        }
+      }
+    },
+    {
+      "validator": "Code Integrity & Hygiene",
+      "description": "Validate dead links, dependencies, and static Python test-file discovery",
+      "passed": true,
+      "status": "passed",
+      "skipped": false,
+      "skip_reason": null,
+      "incomplete_scans": [],
+      "summary": {
+        "files_scanned": 4,
+        "checks_performed": 5,
+        "errors": 0,
+        "warnings": 1,
+        "critical_count": 0,
+        "high_count": 0,
+        "medium_count": 0,
+        "low_count": 0
+      },
+      "finding_counts": {
+        "raw_occurrences": 0,
+        "distinct_occurrences": 0,
+        "unique_findings": 0,
+        "duplicates_removed": 0,
+        "occurrences_grouped": 0,
+        "raw_by_severity": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "info": 0
+        },
+        "unique_by_severity": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "info": 0
+        }
+      },
+      "findings": [],
+      "success_details": [
+        {
+          "check": "symlink_boundaries",
+          "message": "No symlinks point outside the skill directory",
+          "metadata": null
+        },
+        {
+          "check": "dead_links_scan",
+          "message": "Checking 4 markdown files for dead links",
+          "metadata": {
+            "file_count": 4
+          }
+        },
+        {
+          "check": "dead_links",
+          "message": "All relative links valid in 4 markdown file(s)",
+          "metadata": {
+            "files_checked": 4
+          }
+        },
+        {
+          "check": "dependencies",
+          "message": "No dependency files found (requirements.txt, pyproject.toml)",
+          "metadata": null
+        },
+        {
+          "check": "test_discovery",
+          "message": "No standard Python test-file candidates found; target tests were not executed and coverage was not measured. Consider adding tests.",
+          "metadata": {
+            "test_count": 0,
+            "execution_performed": false,
+            "coverage_measured": false,
+            "patterns": [
+              "test_*.py",
+              "*_test.py"
+            ]
+          }
+        }
+      ],
+      "legacy": {
+        "errors": [],
+        "warnings": [
+          "No standard Python test-file candidates found; consider adding tests"
+        ],
+        "messages": [
+          "[OK] symlink_boundaries: No symlinks point outside the skill directory",
+          "[OK] dead_links_scan: Checking 4 markdown files for dead links",
+          "[OK] dead_links: All relative links valid in 4 markdown file(s)",
+          "[OK] dependencies: No dependency files found (requirements.txt, pyproject.toml)",
+          "[OK] test_discovery: No standard Python test-file candidates found; target tests were not executed and coverage was not measured. Consider adding tests."
+        ]
+      },
+      "tier1_required_checks": [
+        "code-integrity",
+        "license",
+        "lint",
+        "pii",
+        "quality",
+        "schema",
+        "security",
+        "unicode",
+        "version"
+      ],
+      "tier1_unscanned_paths": [],
+      "gating": {
+        "tier": 1,
+        "blocking": true
+      },
+      "publication_target": {
+        "skill_name": "agent-orch",
+        "skill_digest": "sha256:3733d64ad872292bf5900ef62d6e473d3839326b9002334f2e993d8401cf117a",
+        "skill_digest_algorithm": "skill-evaluator-source-tree/2"
+      },
+      "publication_evidence": {
+        "schema_version": 1,
+        "producer": "skillevaluator.tier1",
+        "tier": 1,
+        "check_id": "code-integrity"
+      },
+      "workflow": {
+        "tier": 1,
+        "stages": {
+          "validation": {
+            "status": "incomplete"
+          },
+          "llm": {
+            "status": "skipped",
+            "reason": "LLM checks disabled by --no-llm."
+          }
+        }
+      }
+    },
+    {
+      "validator": "Dependency Vulnerability Audit",
+      "description": "Scan dependencies for CVE vulnerabilities using pip-audit and Safety",
+      "passed": true,
+      "status": "passed",
+      "skipped": false,
+      "skip_reason": null,
+      "incomplete_scans": [],
+      "summary": {
+        "files_scanned": 0,
+        "checks_performed": 1,
+        "errors": 0,
+        "warnings": 0,
+        "critical_count": 0,
+        "high_count": 0,
+        "medium_count": 0,
+        "low_count": 0
+      },
+      "finding_counts": {
+        "raw_occurrences": 0,
+        "distinct_occurrences": 0,
+        "unique_findings": 0,
+        "duplicates_removed": 0,
+        "occurrences_grouped": 0,
+        "raw_by_severity": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "info": 0
+        },
+        "unique_by_severity": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "info": 0
+        }
+      },
+      "findings": [],
+      "success_details": [
+        {
+          "check": "dependency_file_discovery",
+          "message": "No dependency files found - vulnerability audit is not applicable",
+          "metadata": null
+        }
+      ],
+      "legacy": {
+        "errors": [],
+        "warnings": [],
+        "messages": [
+          "[OK] dependency_file_discovery: No dependency files found - vulnerability audit is not applicable"
+        ]
+      },
+      "tier1_required_checks": [
+        "code-integrity",
+        "license",
+        "lint",
+        "pii",
+        "quality",
+        "schema",
+        "security",
+        "unicode",
+        "version"
+      ],
+      "tier1_unscanned_paths": [],
+      "gating": {
+        "tier": 1,
+        "blocking": true
+      },
+      "publication_target": {
+        "skill_name": "agent-orch",
+        "skill_digest": "sha256:3733d64ad872292bf5900ef62d6e473d3839326b9002334f2e993d8401cf117a",
+        "skill_digest_algorithm": "skill-evaluator-source-tree/2"
+      },
+      "publication_evidence": {
+        "schema_version": 1,
+        "producer": "skillevaluator.tier1",
+        "tier": 1,
+        "check_id": "dependency"
+      },
+      "workflow": {
+        "tier": 1,
+        "stages": {
+          "validation": {
+            "status": "incomplete"
+          },
+          "llm": {
+            "status": "skipped",
+            "reason": "LLM checks disabled by --no-llm."
+          }
+        }
+      }
+    },
+    {
+      "validator": "Unicode Smuggling Detection",
+      "description": "Detect invisible Unicode characters and ASCII smuggling",
+      "passed": true,
+      "status": "passed",
+      "skipped": false,
+      "skip_reason": null,
+      "incomplete_scans": [],
+      "summary": {
+        "files_scanned": 5,
+        "checks_performed": 1,
+        "errors": 0,
+        "warnings": 0,
+        "critical_count": 0,
+        "high_count": 0,
+        "medium_count": 0,
+        "low_count": 0
+      },
+      "finding_counts": {
+        "raw_occurrences": 0,
+        "distinct_occurrences": 0,
+        "unique_findings": 0,
+        "duplicates_removed": 0,
+        "occurrences_grouped": 0,
+        "raw_by_severity": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "info": 0
+        },
+        "unique_by_severity": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "info": 0
+        }
+      },
+      "findings": [],
+      "success_details": [
+        {
+          "check": "unicode_scan",
+          "message": "No invisible Unicode characters detected in 5 file(s)",
+          "metadata": {
+            "files_scanned": 5
+          }
+        }
+      ],
+      "legacy": {
+        "errors": [],
+        "warnings": [],
+        "messages": [
+          "[OK] unicode_scan: No invisible Unicode characters detected in 5 file(s)"
+        ]
+      },
+      "tier1_required_checks": [
+        "code-integrity",
+        "license",
+        "lint",
+        "pii",
+        "quality",
+        "schema",
+        "security",
+        "unicode",
+        "version"
+      ],
+      "tier1_unscanned_paths": [],
+      "gating": {
+        "tier": 1,
+        "blocking": true
+      },
+      "publication_target": {
+        "skill_name": "agent-orch",
+        "skill_digest": "sha256:3733d64ad872292bf5900ef62d6e473d3839326b9002334f2e993d8401cf117a",
+        "skill_digest_algorithm": "skill-evaluator-source-tree/2"
+      },
+      "publication_evidence": {
+        "schema_version": 1,
+        "producer": "skillevaluator.tier1",
+        "tier": 1,
+        "check_id": "unicode"
+      },
+      "workflow": {
+        "tier": 1,
+        "stages": {
+          "validation": {
+            "status": "incomplete"
+          },
+          "llm": {
+            "status": "skipped",
+            "reason": "LLM checks disabled by --no-llm."
+          }
+        }
+      }
+    },
+    {
+      "validator": "QUALITY",
+      "description": "Skill quality scoring across Correctness (35%), Discoverability (25%), Reliability (25%), and Efficiency (15%)",
+      "passed": true,
+      "status": "passed",
+      "skipped": false,
+      "skip_reason": null,
+      "incomplete_scans": [],
+      "summary": {
+        "files_scanned": 0,
+        "checks_performed": 1,
+        "errors": 0,
+        "warnings": 2,
+        "critical_count": 0,
+        "high_count": 0,
+        "medium_count": 0,
+        "low_count": 2
+      },
+      "finding_counts": {
+        "raw_occurrences": 2,
+        "distinct_occurrences": 2,
+        "unique_findings": 2,
+        "duplicates_removed": 0,
+        "occurrences_grouped": 0,
+        "raw_by_severity": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 2,
+          "info": 0
+        },
+        "unique_by_severity": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 2,
+          "info": 0
+        }
+      },
+      "findings": [
+        {
+          "finding_id": "SEF-0f3cde56a46498377f1a",
+          "occurrence_id": "SEO-a1de20a2e629a37bc767",
+          "category": "QUALITY",
+          "severity": "low",
+          "check_name": "quality_discoverability",
+          "message": "Description doesn't mention WHEN to use this skill",
+          "file_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "line_number": null,
+          "line_content": null,
+          "suggestion": "Add trigger context: 'Use for...', 'When you need to...'",
+          "metadata": {
+            "dimension": "discoverability",
+            "deduction": 10
+          }
+        },
+        {
+          "finding_id": "SEF-1017300978cb9cb0eae9",
+          "occurrence_id": "SEO-d03f08bd2ef36e8d0b89",
+          "category": "QUALITY",
+          "severity": "low",
+          "check_name": "quality_discoverability",
+          "message": "Broad description without negative triggers may cause over-triggering",
+          "file_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "line_number": null,
+          "line_content": null,
+          "suggestion": "Add boundary phrases like 'Do NOT use for...'",
+          "metadata": {
+            "dimension": "discoverability",
+            "deduction": 5
+          }
+        }
+      ],
+      "success_details": [
+        {
+          "check": "quality_score",
+          "message": "Score: 96.2/100 (Grade: A)",
+          "metadata": {
+            "overall_score": 96.2,
+            "grade": "A",
+            "skill_type": "script-based"
+          }
+        }
+      ],
+      "legacy": {
+        "errors": [],
+        "warnings": [
+          "[QUALITY-LOW] Description doesn't mention WHEN to use this skill in F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "[QUALITY-LOW] Broad description without negative triggers may cause over-triggering in F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md"
+        ],
+        "messages": [
+          "[OK] quality_score: Score: 96.2/100 (Grade: A)"
+        ]
+      },
+      "tier1_required_checks": [
+        "code-integrity",
+        "license",
+        "lint",
+        "pii",
+        "quality",
+        "schema",
+        "security",
+        "unicode",
+        "version"
+      ],
+      "tier1_unscanned_paths": [],
+      "quality": {
+        "overall_score": 96.2,
+        "grade": "A",
+        "skill_type": "script-based",
+        "skill_name": "agent-orch",
+        "dimensions": {
+          "correctness": {
+            "score": 100.0,
+            "weight": 0.35,
+            "issues_count": 0,
+            "issues": []
+          },
+          "discoverability": {
+            "score": 85.0,
+            "weight": 0.25,
+            "issues_count": 2,
+            "issues": [
+              {
+                "severity": "info",
+                "message": "Description doesn't mention WHEN to use this skill",
+                "suggestion": "Add trigger context: 'Use for...', 'When you need to...'",
+                "deduction": 10
+              },
+              {
+                "severity": "info",
+                "message": "Broad description without negative triggers may cause over-triggering",
+                "suggestion": "Add boundary phrases like 'Do NOT use for...'",
+                "deduction": 5
+              }
+            ]
+          },
+          "reliability": {
+            "score": 100.0,
+            "weight": 0.25,
+            "issues_count": 0,
+            "issues": []
+          },
+          "efficiency": {
+            "score": 100.0,
+            "weight": 0.15,
+            "issues_count": 0,
+            "issues": []
+          }
+        },
+        "metrics": {
+          "total_tokens": 2439,
+          "estimated_tokens": 2439,
+          "estimate_method": "characters/4",
+          "recommended_max_tokens": 5000,
+          "frontmatter_tokens": 75,
+          "instructions_tokens": 2361,
+          "script_count": 1,
+          "has_examples": true,
+          "has_error_handling": true,
+          "has_frontmatter": true,
+          "has_instructions": false,
+          "has_scripts": true,
+          "has_lib_module": false
+        }
+      },
+      "gating": {
+        "tier": 1,
+        "blocking": true
+      },
+      "publication_target": {
+        "skill_name": "agent-orch",
+        "skill_digest": "sha256:3733d64ad872292bf5900ef62d6e473d3839326b9002334f2e993d8401cf117a",
+        "skill_digest_algorithm": "skill-evaluator-source-tree/2"
+      },
+      "publication_evidence": {
+        "schema_version": 1,
+        "producer": "skillevaluator.tier1",
+        "tier": 1,
+        "check_id": "quality"
+      },
+      "workflow": {
+        "tier": 1,
+        "stages": {
+          "validation": {
+            "status": "incomplete"
+          },
+          "llm": {
+            "status": "skipped",
+            "reason": "LLM checks disabled by --no-llm."
+          }
+        }
+      }
+    },
+    {
+      "validator": "SCRIPT_LINT",
+      "description": "AST-based code quality checks for skill scripts",
+      "passed": true,
+      "status": "passed",
+      "skipped": false,
+      "skip_reason": null,
+      "incomplete_scans": [],
+      "summary": {
+        "files_scanned": 0,
+        "checks_performed": 1,
+        "errors": 0,
+        "warnings": 0,
+        "critical_count": 0,
+        "high_count": 0,
+        "medium_count": 0,
+        "low_count": 0
+      },
+      "finding_counts": {
+        "raw_occurrences": 0,
+        "distinct_occurrences": 0,
+        "unique_findings": 0,
+        "duplicates_removed": 0,
+        "occurrences_grouped": 0,
+        "raw_by_severity": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "info": 0
+        },
+        "unique_by_severity": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "info": 0
+        }
+      },
+      "findings": [],
+      "success_details": [
+        {
+          "check": "lint",
+          "message": "No Python scripts found in scripts/ or tools/; 1 Node script(s) not linted (script lint parses Python only)",
+          "metadata": null
+        }
+      ],
+      "legacy": {
+        "errors": [],
+        "warnings": [],
+        "messages": [
+          "[OK] lint: No Python scripts found in scripts/ or tools/; 1 Node script(s) not linted (script lint parses Python only)"
+        ]
+      },
+      "tier1_required_checks": [
+        "code-integrity",
+        "license",
+        "lint",
+        "pii",
+        "quality",
+        "schema",
+        "security",
+        "unicode",
+        "version"
+      ],
+      "tier1_unscanned_paths": [],
+      "gating": {
+        "tier": 1,
+        "blocking": true
+      },
+      "publication_target": {
+        "skill_name": "agent-orch",
+        "skill_digest": "sha256:3733d64ad872292bf5900ef62d6e473d3839326b9002334f2e993d8401cf117a",
+        "skill_digest_algorithm": "skill-evaluator-source-tree/2"
+      },
+      "publication_evidence": {
+        "schema_version": 1,
+        "producer": "skillevaluator.tier1",
+        "tier": 1,
+        "check_id": "lint"
+      },
+      "workflow": {
+        "tier": 1,
+        "stages": {
+          "validation": {
+            "status": "incomplete"
+          },
+          "llm": {
+            "status": "skipped",
+            "reason": "LLM checks disabled by --no-llm."
+          }
+        }
+      }
+    },
+    {
+      "validator": "Harness Compatibility",
+      "description": "Advisory: whether each agent harness loads, degrades or drops skills and plugins",
+      "passed": true,
+      "status": "passed",
+      "skipped": false,
+      "skip_reason": null,
+      "incomplete_scans": [],
+      "summary": {
+        "files_scanned": 0,
+        "checks_performed": 1,
+        "errors": 0,
+        "warnings": 9,
+        "critical_count": 0,
+        "high_count": 0,
+        "medium_count": 0,
+        "low_count": 4
+      },
+      "finding_counts": {
+        "raw_occurrences": 9,
+        "distinct_occurrences": 9,
+        "unique_findings": 9,
+        "duplicates_removed": 0,
+        "occurrences_grouped": 0,
+        "raw_by_severity": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 4,
+          "info": 5
+        },
+        "unique_by_severity": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 4,
+          "info": 5
+        }
+      },
+      "findings": [
+        {
+          "finding_id": "SEF-3661379ea9e5c1072875",
+          "occurrence_id": "SEO-44ad85aca3792815c281",
+          "category": "HARNESS",
+          "severity": "info",
+          "check_name": "CP-RELOAD",
+          "message": "copilot-cli: New skills appear only after `/skills reload` or a restart; edits to existing skills apply at once.",
+          "file_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "line_number": null,
+          "line_content": null,
+          "suggestion": null,
+          "metadata": {
+            "harness": "copilot-cli",
+            "effect": "advisory",
+            "verified_version": "1.0.105",
+            "verified_date": "2026-11-01",
+            "artifact_type": "skill",
+            "coverage": "assessed"
+          }
+        },
+        {
+          "finding_id": "SEF-e0623bdfb91d6bbb829f",
+          "occurrence_id": "SEO-9290e6bec4ec4d1384b8",
+          "category": "HARNESS",
+          "severity": "info",
+          "check_name": "HM-DESC-60",
+          "message": "hermes: The skill list shows only the first ~60 chars of the description (57 + '...' in 0.16, a word boundary near 59 on main), and the trigger isn't in them.",
+          "file_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "line_number": null,
+          "line_content": null,
+          "suggestion": "Put the trigger (\"Use when \u2026\") in the first 57 characters.",
+          "metadata": {
+            "harness": "hermes",
+            "effect": "advisory",
+            "verified_version": "main @ c419cf7c864a (binary reports 2026.9.24)",
+            "verified_date": "2026-11-01",
+            "artifact_type": "skill",
+            "coverage": "assessed"
+          }
+        },
+        {
+          "finding_id": "SEF-acec1303f3b500c237ab",
+          "occurrence_id": "SEO-dd8daa5a7c53d67e9e42",
+          "category": "HARNESS",
+          "severity": "info",
+          "check_name": "HM-LINKED-LAYOUT",
+          "message": "hermes: 2 files outside references/, templates/, assets/ and scripts/ (agents, tests) are left out of the skill's file list; the model finds them only if SKILL.md names their paths.",
+          "file_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "line_number": null,
+          "line_content": null,
+          "suggestion": "Move supporting files under references/, templates/, assets/ or scripts/.",
+          "metadata": {
+            "harness": "hermes",
+            "effect": "advisory",
+            "verified_version": "main @ c419cf7c864a (binary reports 2026.9.24)",
+            "verified_date": "2026-11-01",
+            "artifact_type": "skill",
+            "coverage": "assessed"
+          }
+        },
+        {
+          "finding_id": "SEF-ff59e733c096b29c418d",
+          "occurrence_id": "SEO-3dbb52123116ab5f3da3",
+          "category": "HARNESS",
+          "severity": "low",
+          "check_name": "HM-DMI-IGNORED",
+          "message": "hermes: disable-model-invocation is ignored: the model still sees this skill and can use it on its own.",
+          "file_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "line_number": null,
+          "line_content": null,
+          "suggestion": "No equivalent setting in Hermes; don't rely on it.",
+          "metadata": {
+            "harness": "hermes",
+            "effect": "degraded",
+            "verified_version": "main @ c419cf7c864a (binary reports 2026.9.24)",
+            "verified_date": "2026-11-01",
+            "artifact_type": "skill",
+            "coverage": "assessed"
+          }
+        },
+        {
+          "finding_id": "SEF-16874b9ac35f7eeb6987",
+          "occurrence_id": "SEO-f071317bc573534b7704",
+          "category": "HARNESS",
+          "severity": "low",
+          "check_name": "OW-READ-BUDGET",
+          "message": "openclaw: SKILL.md reads as 21,612 characters (OpenClaw counts each CJK character as 4 or more), over the read cap for this setup: the read is refused or returns a cut prefix with a truncation notice. The cap depends on the model context (16,000 under 100K tokens, 32,000 under 200K, 64,000 above; custom providers default to 128K). Pass --context-tokens to check your setup.",
+          "file_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "line_number": null,
+          "line_content": null,
+          "suggestion": "Keep SKILL.md under about 15,000 characters (about 3,700 CJK characters); move detail into references/ files.",
+          "metadata": {
+            "harness": "openclaw",
+            "effect": "degraded",
+            "verified_version": "2026.10.9",
+            "verified_date": "2026-11-01",
+            "artifact_type": "skill",
+            "coverage": "assessed"
+          }
+        },
+        {
+          "finding_id": "SEF-635254a0e3fe293449d6",
+          "occurrence_id": "SEO-edc21034d15aaa851552",
+          "category": "HARNESS",
+          "severity": "info",
+          "check_name": "OW-USER-COPY",
+          "message": "openclaw: A skill also named 'agent-orch' is installed at ~/.agents/skills/agent-orch; OpenClaw uses this project copy, not that one.",
+          "file_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "line_number": null,
+          "line_content": null,
+          "suggestion": "Remove one copy, or give each a unique name.",
+          "metadata": {
+            "harness": "openclaw",
+            "effect": "advisory",
+            "verified_version": "2026.10.9",
+            "verified_date": "2026-11-01",
+            "artifact_type": "skill",
+            "coverage": "assessed"
+          }
+        },
+        {
+          "finding_id": "SEF-03e029934351881ba688",
+          "occurrence_id": "SEO-061c0dff0e3b15d69285",
+          "category": "HARNESS",
+          "severity": "info",
+          "check_name": "OC-RELOAD",
+          "message": "opencode: Skill list and text are cached at startup; edits need a restart.",
+          "file_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "line_number": null,
+          "line_content": null,
+          "suggestion": null,
+          "metadata": {
+            "harness": "opencode",
+            "effect": "advisory",
+            "verified_version": "1.19.5",
+            "verified_date": "2026-11-01",
+            "artifact_type": "skill",
+            "coverage": "assessed"
+          }
+        },
+        {
+          "finding_id": "SEF-943fd088a052a564066e",
+          "occurrence_id": "SEO-ff4d5eb972b2a20d1ab6",
+          "category": "HARNESS",
+          "severity": "low",
+          "check_name": "OC-DMI-IGNORED",
+          "message": "opencode: disable-model-invocation is ignored: the model still sees this skill and can use it on its own.",
+          "file_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "line_number": null,
+          "line_content": null,
+          "suggestion": "No equivalent setting in OpenCode; don't rely on it.",
+          "metadata": {
+            "harness": "opencode",
+            "effect": "degraded",
+            "verified_version": "1.19.5",
+            "verified_date": "2026-11-01",
+            "artifact_type": "skill",
+            "coverage": "assessed"
+          }
+        },
+        {
+          "finding_id": "SEF-37de94f2c46229c6883d",
+          "occurrence_id": "SEO-554a75e33a0d87f8cbc5",
+          "category": "HARNESS",
+          "severity": "low",
+          "check_name": "PI-HIDDEN",
+          "message": "pi: Kept out of the model's skill list; only the user can load it (/skill:name).",
+          "file_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "line_number": null,
+          "line_content": null,
+          "suggestion": "Remove disable-model-invocation to let the model use this skill on its own.",
+          "metadata": {
+            "harness": "pi",
+            "effect": "degraded",
+            "verified_version": "1.6.0",
+            "verified_date": "2026-11-20",
+            "artifact_type": "skill",
+            "coverage": "assessed"
+          }
+        }
+      ],
+      "success_details": [
+        {
+          "check": "harness_profile_evaluation",
+          "message": "Completed 7 harness profile evaluation(s) across 1 skill(s).",
+          "metadata": {
+            "harnesses": [
+              "claude-code",
+              "codex",
+              "copilot-cli",
+              "hermes",
+              "openclaw",
+              "opencode",
+              "pi"
+            ],
+            "profiles_evaluated": 7,
+            "skills_evaluated": 1,
+            "evaluations_performed": 7
+          }
+        }
+      ],
+      "legacy": {
+        "errors": [],
+        "warnings": [
+          "[HARNESS-INFO] copilot-cli: New skills appear only after `/skills reload` or a restart; edits to existing skills apply at once. in F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "[HARNESS-INFO] hermes: The skill list shows only the first ~60 chars of the description (57 + '...' in 0.16, a word boundary near 59 on main), and the trigger isn't in them. in F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "[HARNESS-INFO] hermes: 2 files outside references/, templates/, assets/ and scripts/ (agents, tests) are left out of the skill's file list; the model finds them only if SKILL.md names their paths. in F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "[HARNESS-LOW] hermes: disable-model-invocation is ignored: the model still sees this skill and can use it on its own. in F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "[HARNESS-LOW] openclaw: SKILL.md reads as 21,612 characters (OpenClaw counts each CJK character as 4 or more), over the read cap for this setup: the read is refused or returns a cut prefix with a truncation notice. The cap depends on the model context (16,000 under 100K tokens, 32,000 under 200K, 64,000 above; custom providers default to 128K). Pass --context-tokens to check your setup. in F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "[HARNESS-INFO] openclaw: A skill also named 'agent-orch' is installed at ~/.agents/skills/agent-orch; OpenClaw uses this project copy, not that one. in F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "[HARNESS-INFO] opencode: Skill list and text are cached at startup; edits need a restart. in F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "[HARNESS-LOW] opencode: disable-model-invocation is ignored: the model still sees this skill and can use it on its own. in F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+          "[HARNESS-LOW] pi: Kept out of the model's skill list; only the user can load it (/skill:name). in F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md"
+        ],
+        "messages": [
+          "[OK] harness_profile_evaluation: Completed 7 harness profile evaluation(s) across 1 skill(s)."
+        ]
+      },
+      "harness_compatibility": {
+        "F:\\WorkSpace\\skill\\skills\\agent-orch": [
+          {
+            "listed": {
+              "mode": "full",
+              "text": "EA \u5f0f\u591a\u4ee3\u7406\u8c03\u5ea6\uff08\u4ec5\u624b\u52a8\u89e6\u53d1\uff09\uff1a\u9700\u8981\u4e3b\u4f1a\u8bdd\u53ea\u4e0e\u7528\u6237\u5bf9\u8bdd\u548c\u6d3e\u5355\u3001\u7531\u5b50\u4ee3\u7406\u627f\u62c5\u62c6\u89e3/\u7b80\u62a5/\u53f0\u8d26/preflight/\u9a8c\u6536/\u6c47\u603b\u4e0e\u9879\u76ee wiki \u65f6\u624b\u52a8\u8c03\u7528\u3002\u4e3b\u4f1a\u8bdd\u4e0a\u4e0b\u6587\u4fdd\u6301\u5e72\u51c0\uff0c\u5b50\u4ee3\u7406\u5168\u65b0\u4e0a\u4e0b\u6587\u3001\u77ed\u5951\u7ea6\u56de\u62a5\uff0c\u65e0\u51b2\u7a81\u4efb\u52a1\u6eda\u52a8\u5e76\u53d1\uff08\u4e0a\u9650 5\uff09\u3002"
+            },
+            "harness": "claude-code",
+            "display_name": "Claude Code",
+            "status": "loads",
+            "verified_version": "2.1.316",
+            "verified_date": "2026-11-01",
+            "findings": [],
+            "catalog": {
+              "size": 1,
+              "desc_chars": 119,
+              "folder": "F:\\WorkSpace\\skill\\skills"
+            },
+            "artifact_type": "skill",
+            "source_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+            "coverage": "assessed"
+          },
+          {
+            "listed": {
+              "mode": "full",
+              "text": "EA \u5f0f\u591a\u4ee3\u7406\u8c03\u5ea6\uff08\u4ec5\u624b\u52a8\u89e6\u53d1\uff09\uff1a\u9700\u8981\u4e3b\u4f1a\u8bdd\u53ea\u4e0e\u7528\u6237\u5bf9\u8bdd\u548c\u6d3e\u5355\u3001\u7531\u5b50\u4ee3\u7406\u627f\u62c5\u62c6\u89e3/\u7b80\u62a5/\u53f0\u8d26/preflight/\u9a8c\u6536/\u6c47\u603b\u4e0e\u9879\u76ee wiki \u65f6\u624b\u52a8\u8c03\u7528\u3002\u4e3b\u4f1a\u8bdd\u4e0a\u4e0b\u6587\u4fdd\u6301\u5e72\u51c0\uff0c\u5b50\u4ee3\u7406\u5168\u65b0\u4e0a\u4e0b\u6587\u3001\u77ed\u5951\u7ea6\u56de\u62a5\uff0c\u65e0\u51b2\u7a81\u4efb\u52a1\u6eda\u52a8\u5e76\u53d1\uff08\u4e0a\u9650 5\uff09\u3002"
+            },
+            "harness": "codex",
+            "display_name": "OpenAI Codex CLI",
+            "status": "loads",
+            "verified_version": "0.166.0",
+            "verified_date": "2026-11-01",
+            "findings": [],
+            "catalog": {
+              "size": 1,
+              "desc_chars": 119,
+              "folder": "F:\\WorkSpace\\skill\\skills"
+            },
+            "artifact_type": "skill",
+            "source_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+            "coverage": "assessed"
+          },
+          {
+            "listed": {
+              "mode": "full",
+              "text": "EA \u5f0f\u591a\u4ee3\u7406\u8c03\u5ea6\uff08\u4ec5\u624b\u52a8\u89e6\u53d1\uff09\uff1a\u9700\u8981\u4e3b\u4f1a\u8bdd\u53ea\u4e0e\u7528\u6237\u5bf9\u8bdd\u548c\u6d3e\u5355\u3001\u7531\u5b50\u4ee3\u7406\u627f\u62c5\u62c6\u89e3/\u7b80\u62a5/\u53f0\u8d26/preflight/\u9a8c\u6536/\u6c47\u603b\u4e0e\u9879\u76ee wiki \u65f6\u624b\u52a8\u8c03\u7528\u3002\u4e3b\u4f1a\u8bdd\u4e0a\u4e0b\u6587\u4fdd\u6301\u5e72\u51c0\uff0c\u5b50\u4ee3\u7406\u5168\u65b0\u4e0a\u4e0b\u6587\u3001\u77ed\u5951\u7ea6\u56de\u62a5\uff0c\u65e0\u51b2\u7a81\u4efb\u52a1\u6eda\u52a8\u5e76\u53d1\uff08\u4e0a\u9650 5\uff09\u3002"
+            },
+            "harness": "copilot-cli",
+            "display_name": "GitHub Copilot CLI",
+            "status": "loads",
+            "verified_version": "1.0.105",
+            "verified_date": "2026-11-01",
+            "findings": [
+              {
+                "id": "CP-RELOAD",
+                "effect": "advisory",
+                "message": "New skills appear only after `/skills reload` or a restart; edits to existing skills apply at once.",
+                "confidence": "medium"
+              }
+            ],
+            "catalog": {
+              "size": 1,
+              "desc_chars": 119,
+              "folder": "F:\\WorkSpace\\skill\\skills"
+            },
+            "artifact_type": "skill",
+            "source_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+            "coverage": "assessed"
+          },
+          {
+            "listed": {
+              "mode": "cut",
+              "text": "EA \u5f0f\u591a\u4ee3\u7406\u8c03\u5ea6\uff08\u4ec5\u624b\u52a8\u89e6\u53d1\uff09\uff1a\u9700\u8981\u4e3b\u4f1a\u8bdd\u53ea\u4e0e\u7528\u6237\u5bf9\u8bdd\u548c\u6d3e\u5355\u3001\u7531\u5b50\u4ee3\u7406\u627f\u62c5\u62c6\u89e3/\u7b80\u62a5/\u53f0\u8d26/preflight/\u9a8c\u6536/",
+              "limit": 60
+            },
+            "harness": "hermes",
+            "display_name": "Hermes Agent",
+            "status": "degraded",
+            "verified_version": "main @ c419cf7c864a (binary reports 2026.9.24)",
+            "verified_date": "2026-11-01",
+            "findings": [
+              {
+                "id": "HM-DESC-60",
+                "effect": "advisory",
+                "message": "The skill list shows only the first ~60 chars of the description (57 + '...' in 0.16, a word boundary near 59 on main), and the trigger isn't in them.",
+                "fix": "Put the trigger (\"Use when \u2026\") in the first 57 characters.",
+                "outcome": "listing shortened",
+                "confidence": "high"
+              },
+              {
+                "id": "HM-LINKED-LAYOUT",
+                "effect": "advisory",
+                "message": "2 files outside references/, templates/, assets/ and scripts/ (agents, tests) are left out of the skill's file list; the model finds them only if SKILL.md names their paths.",
+                "fix": "Move supporting files under references/, templates/, assets/ or scripts/.",
+                "confidence": "high"
+              },
+              {
+                "id": "HM-DMI-IGNORED",
+                "effect": "degraded",
+                "message": "disable-model-invocation is ignored: the model still sees this skill and can use it on its own.",
+                "fix": "No equivalent setting in Hermes; don't rely on it.",
+                "confidence": "high"
+              }
+            ],
+            "catalog": {
+              "size": 1,
+              "desc_chars": 119,
+              "folder": "F:\\WorkSpace\\skill\\skills"
+            },
+            "artifact_type": "skill",
+            "source_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+            "coverage": "assessed"
+          },
+          {
+            "listed": {
+              "mode": "full",
+              "text": "EA \u5f0f\u591a\u4ee3\u7406\u8c03\u5ea6\uff08\u4ec5\u624b\u52a8\u89e6\u53d1\uff09\uff1a\u9700\u8981\u4e3b\u4f1a\u8bdd\u53ea\u4e0e\u7528\u6237\u5bf9\u8bdd\u548c\u6d3e\u5355\u3001\u7531\u5b50\u4ee3\u7406\u627f\u62c5\u62c6\u89e3/\u7b80\u62a5/\u53f0\u8d26/preflight/\u9a8c\u6536/\u6c47\u603b\u4e0e\u9879\u76ee wiki \u65f6\u624b\u52a8\u8c03\u7528\u3002\u4e3b\u4f1a\u8bdd\u4e0a\u4e0b\u6587\u4fdd\u6301\u5e72\u51c0\uff0c\u5b50\u4ee3\u7406\u5168\u65b0\u4e0a\u4e0b\u6587\u3001\u77ed\u5951\u7ea6\u56de\u62a5\uff0c\u65e0\u51b2\u7a81\u4efb\u52a1\u6eda\u52a8\u5e76\u53d1\uff08\u4e0a\u9650 5\uff09\u3002"
+            },
+            "harness": "openclaw",
+            "display_name": "OpenClaw",
+            "status": "degraded",
+            "verified_version": "2026.10.9",
+            "verified_date": "2026-11-01",
+            "findings": [
+              {
+                "id": "OW-READ-BUDGET",
+                "effect": "degraded",
+                "message": "SKILL.md reads as 21,612 characters (OpenClaw counts each CJK character as 4 or more), over the read cap for this setup: the read is refused or returns a cut prefix with a truncation notice. The cap depends on the model context (16,000 under 100K tokens, 32,000 under 200K, 64,000 above; custom providers default to 128K). Pass --context-tokens to check your setup.",
+                "fix": "Keep SKILL.md under about 15,000 characters (about 3,700 CJK characters); move detail into references/ files.",
+                "versions": "2026.9+; 2026.3.x pages the file instead",
+                "outcome": "instructions not delivered",
+                "confidence": "high"
+              },
+              {
+                "id": "OW-USER-COPY",
+                "effect": "advisory",
+                "message": "A skill also named 'agent-orch' is installed at ~/.agents/skills/agent-orch; OpenClaw uses this project copy, not that one.",
+                "fix": "Remove one copy, or give each a unique name.",
+                "confidence": "high"
+              }
+            ],
+            "catalog": {
+              "size": 1,
+              "desc_chars": 119,
+              "folder": "F:\\WorkSpace\\skill\\skills"
+            },
+            "artifact_type": "skill",
+            "source_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+            "coverage": "assessed"
+          },
+          {
+            "listed": {
+              "mode": "full",
+              "text": "EA \u5f0f\u591a\u4ee3\u7406\u8c03\u5ea6\uff08\u4ec5\u624b\u52a8\u89e6\u53d1\uff09\uff1a\u9700\u8981\u4e3b\u4f1a\u8bdd\u53ea\u4e0e\u7528\u6237\u5bf9\u8bdd\u548c\u6d3e\u5355\u3001\u7531\u5b50\u4ee3\u7406\u627f\u62c5\u62c6\u89e3/\u7b80\u62a5/\u53f0\u8d26/preflight/\u9a8c\u6536/\u6c47\u603b\u4e0e\u9879\u76ee wiki \u65f6\u624b\u52a8\u8c03\u7528\u3002\u4e3b\u4f1a\u8bdd\u4e0a\u4e0b\u6587\u4fdd\u6301\u5e72\u51c0\uff0c\u5b50\u4ee3\u7406\u5168\u65b0\u4e0a\u4e0b\u6587\u3001\u77ed\u5951\u7ea6\u56de\u62a5\uff0c\u65e0\u51b2\u7a81\u4efb\u52a1\u6eda\u52a8\u5e76\u53d1\uff08\u4e0a\u9650 5\uff09\u3002"
+            },
+            "harness": "opencode",
+            "display_name": "OpenCode",
+            "status": "degraded",
+            "verified_version": "1.19.5",
+            "verified_date": "2026-11-01",
+            "findings": [
+              {
+                "id": "OC-RELOAD",
+                "effect": "advisory",
+                "message": "Skill list and text are cached at startup; edits need a restart.",
+                "confidence": "medium"
+              },
+              {
+                "id": "OC-DMI-IGNORED",
+                "effect": "degraded",
+                "message": "disable-model-invocation is ignored: the model still sees this skill and can use it on its own.",
+                "fix": "No equivalent setting in OpenCode; don't rely on it.",
+                "confidence": "high"
+              }
+            ],
+            "catalog": {
+              "size": 1,
+              "desc_chars": 119,
+              "folder": "F:\\WorkSpace\\skill\\skills"
+            },
+            "artifact_type": "skill",
+            "source_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+            "coverage": "assessed"
+          },
+          {
+            "listed": {
+              "mode": "hidden",
+              "text": ""
+            },
+            "harness": "pi",
+            "display_name": "pi Coding Agent",
+            "status": "degraded",
+            "verified_version": "1.6.0",
+            "verified_date": "2026-11-20",
+            "findings": [
+              {
+                "id": "PI-HIDDEN",
+                "effect": "degraded",
+                "message": "Kept out of the model's skill list; only the user can load it (/skill:name).",
+                "fix": "Remove disable-model-invocation to let the model use this skill on its own.",
+                "outcome": "hidden",
+                "confidence": "high"
+              }
+            ],
+            "catalog": {
+              "size": 1,
+              "desc_chars": 119,
+              "folder": "F:\\WorkSpace\\skill\\skills"
+            },
+            "artifact_type": "skill",
+            "source_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+            "coverage": "assessed"
+          }
+        ]
+      },
+      "tier1_required_checks": [
+        "code-integrity",
+        "license",
+        "lint",
+        "pii",
+        "quality",
+        "schema",
+        "security",
+        "unicode",
+        "version"
+      ],
+      "tier1_unscanned_paths": [],
+      "gating": {
+        "tier": 1,
+        "blocking": true
+      },
+      "publication_target": {
+        "skill_name": "agent-orch",
+        "skill_digest": "sha256:3733d64ad872292bf5900ef62d6e473d3839326b9002334f2e993d8401cf117a",
+        "skill_digest_algorithm": "skill-evaluator-source-tree/2"
+      },
+      "publication_evidence": {
+        "schema_version": 1,
+        "producer": "skillevaluator.tier1",
+        "tier": 1,
+        "check_id": "harness"
+      },
+      "workflow": {
+        "tier": 1,
+        "stages": {
+          "validation": {
+            "status": "incomplete"
+          },
+          "llm": {
+            "status": "skipped",
+            "reason": "LLM checks disabled by --no-llm."
+          }
+        }
+      }
+    }
+  ],
+  "target_kind": "directory",
+  "harness_compatibility": {
+    "F:\\WorkSpace\\skill\\skills\\agent-orch": [
+      {
+        "listed": {
+          "mode": "full",
+          "text": "EA \u5f0f\u591a\u4ee3\u7406\u8c03\u5ea6\uff08\u4ec5\u624b\u52a8\u89e6\u53d1\uff09\uff1a\u9700\u8981\u4e3b\u4f1a\u8bdd\u53ea\u4e0e\u7528\u6237\u5bf9\u8bdd\u548c\u6d3e\u5355\u3001\u7531\u5b50\u4ee3\u7406\u627f\u62c5\u62c6\u89e3/\u7b80\u62a5/\u53f0\u8d26/preflight/\u9a8c\u6536/\u6c47\u603b\u4e0e\u9879\u76ee wiki \u65f6\u624b\u52a8\u8c03\u7528\u3002\u4e3b\u4f1a\u8bdd\u4e0a\u4e0b\u6587\u4fdd\u6301\u5e72\u51c0\uff0c\u5b50\u4ee3\u7406\u5168\u65b0\u4e0a\u4e0b\u6587\u3001\u77ed\u5951\u7ea6\u56de\u62a5\uff0c\u65e0\u51b2\u7a81\u4efb\u52a1\u6eda\u52a8\u5e76\u53d1\uff08\u4e0a\u9650 5\uff09\u3002"
+        },
+        "harness": "claude-code",
+        "display_name": "Claude Code",
+        "status": "loads",
+        "verified_version": "2.1.316",
+        "verified_date": "2026-11-01",
+        "findings": [],
+        "catalog": {
+          "size": 1,
+          "desc_chars": 119,
+          "folder": "F:\\WorkSpace\\skill\\skills"
+        },
+        "artifact_type": "skill",
+        "source_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+        "coverage": "assessed"
+      },
+      {
+        "listed": {
+          "mode": "full",
+          "text": "EA \u5f0f\u591a\u4ee3\u7406\u8c03\u5ea6\uff08\u4ec5\u624b\u52a8\u89e6\u53d1\uff09\uff1a\u9700\u8981\u4e3b\u4f1a\u8bdd\u53ea\u4e0e\u7528\u6237\u5bf9\u8bdd\u548c\u6d3e\u5355\u3001\u7531\u5b50\u4ee3\u7406\u627f\u62c5\u62c6\u89e3/\u7b80\u62a5/\u53f0\u8d26/preflight/\u9a8c\u6536/\u6c47\u603b\u4e0e\u9879\u76ee wiki \u65f6\u624b\u52a8\u8c03\u7528\u3002\u4e3b\u4f1a\u8bdd\u4e0a\u4e0b\u6587\u4fdd\u6301\u5e72\u51c0\uff0c\u5b50\u4ee3\u7406\u5168\u65b0\u4e0a\u4e0b\u6587\u3001\u77ed\u5951\u7ea6\u56de\u62a5\uff0c\u65e0\u51b2\u7a81\u4efb\u52a1\u6eda\u52a8\u5e76\u53d1\uff08\u4e0a\u9650 5\uff09\u3002"
+        },
+        "harness": "codex",
+        "display_name": "OpenAI Codex CLI",
+        "status": "loads",
+        "verified_version": "0.166.0",
+        "verified_date": "2026-11-01",
+        "findings": [],
+        "catalog": {
+          "size": 1,
+          "desc_chars": 119,
+          "folder": "F:\\WorkSpace\\skill\\skills"
+        },
+        "artifact_type": "skill",
+        "source_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+        "coverage": "assessed"
+      },
+      {
+        "listed": {
+          "mode": "full",
+          "text": "EA \u5f0f\u591a\u4ee3\u7406\u8c03\u5ea6\uff08\u4ec5\u624b\u52a8\u89e6\u53d1\uff09\uff1a\u9700\u8981\u4e3b\u4f1a\u8bdd\u53ea\u4e0e\u7528\u6237\u5bf9\u8bdd\u548c\u6d3e\u5355\u3001\u7531\u5b50\u4ee3\u7406\u627f\u62c5\u62c6\u89e3/\u7b80\u62a5/\u53f0\u8d26/preflight/\u9a8c\u6536/\u6c47\u603b\u4e0e\u9879\u76ee wiki \u65f6\u624b\u52a8\u8c03\u7528\u3002\u4e3b\u4f1a\u8bdd\u4e0a\u4e0b\u6587\u4fdd\u6301\u5e72\u51c0\uff0c\u5b50\u4ee3\u7406\u5168\u65b0\u4e0a\u4e0b\u6587\u3001\u77ed\u5951\u7ea6\u56de\u62a5\uff0c\u65e0\u51b2\u7a81\u4efb\u52a1\u6eda\u52a8\u5e76\u53d1\uff08\u4e0a\u9650 5\uff09\u3002"
+        },
+        "harness": "copilot-cli",
+        "display_name": "GitHub Copilot CLI",
+        "status": "loads",
+        "verified_version": "1.0.105",
+        "verified_date": "2026-11-01",
+        "findings": [
+          {
+            "id": "CP-RELOAD",
+            "effect": "advisory",
+            "message": "New skills appear only after `/skills reload` or a restart; edits to existing skills apply at once.",
+            "confidence": "medium"
+          }
+        ],
+        "catalog": {
+          "size": 1,
+          "desc_chars": 119,
+          "folder": "F:\\WorkSpace\\skill\\skills"
+        },
+        "artifact_type": "skill",
+        "source_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+        "coverage": "assessed"
+      },
+      {
+        "listed": {
+          "mode": "cut",
+          "text": "EA \u5f0f\u591a\u4ee3\u7406\u8c03\u5ea6\uff08\u4ec5\u624b\u52a8\u89e6\u53d1\uff09\uff1a\u9700\u8981\u4e3b\u4f1a\u8bdd\u53ea\u4e0e\u7528\u6237\u5bf9\u8bdd\u548c\u6d3e\u5355\u3001\u7531\u5b50\u4ee3\u7406\u627f\u62c5\u62c6\u89e3/\u7b80\u62a5/\u53f0\u8d26/preflight/\u9a8c\u6536/",
+          "limit": 60
+        },
+        "harness": "hermes",
+        "display_name": "Hermes Agent",
+        "status": "degraded",
+        "verified_version": "main @ c419cf7c864a (binary reports 2026.9.24)",
+        "verified_date": "2026-11-01",
+        "findings": [
+          {
+            "id": "HM-DESC-60",
+            "effect": "advisory",
+            "message": "The skill list shows only the first ~60 chars of the description (57 + '...' in 0.16, a word boundary near 59 on main), and the trigger isn't in them.",
+            "fix": "Put the trigger (\"Use when \u2026\") in the first 57 characters.",
+            "outcome": "listing shortened",
+            "confidence": "high"
+          },
+          {
+            "id": "HM-LINKED-LAYOUT",
+            "effect": "advisory",
+            "message": "2 files outside references/, templates/, assets/ and scripts/ (agents, tests) are left out of the skill's file list; the model finds them only if SKILL.md names their paths.",
+            "fix": "Move supporting files under references/, templates/, assets/ or scripts/.",
+            "confidence": "high"
+          },
+          {
+            "id": "HM-DMI-IGNORED",
+            "effect": "degraded",
+            "message": "disable-model-invocation is ignored: the model still sees this skill and can use it on its own.",
+            "fix": "No equivalent setting in Hermes; don't rely on it.",
+            "confidence": "high"
+          }
+        ],
+        "catalog": {
+          "size": 1,
+          "desc_chars": 119,
+          "folder": "F:\\WorkSpace\\skill\\skills"
+        },
+        "artifact_type": "skill",
+        "source_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+        "coverage": "assessed"
+      },
+      {
+        "listed": {
+          "mode": "full",
+          "text": "EA \u5f0f\u591a\u4ee3\u7406\u8c03\u5ea6\uff08\u4ec5\u624b\u52a8\u89e6\u53d1\uff09\uff1a\u9700\u8981\u4e3b\u4f1a\u8bdd\u53ea\u4e0e\u7528\u6237\u5bf9\u8bdd\u548c\u6d3e\u5355\u3001\u7531\u5b50\u4ee3\u7406\u627f\u62c5\u62c6\u89e3/\u7b80\u62a5/\u53f0\u8d26/preflight/\u9a8c\u6536/\u6c47\u603b\u4e0e\u9879\u76ee wiki \u65f6\u624b\u52a8\u8c03\u7528\u3002\u4e3b\u4f1a\u8bdd\u4e0a\u4e0b\u6587\u4fdd\u6301\u5e72\u51c0\uff0c\u5b50\u4ee3\u7406\u5168\u65b0\u4e0a\u4e0b\u6587\u3001\u77ed\u5951\u7ea6\u56de\u62a5\uff0c\u65e0\u51b2\u7a81\u4efb\u52a1\u6eda\u52a8\u5e76\u53d1\uff08\u4e0a\u9650 5\uff09\u3002"
+        },
+        "harness": "openclaw",
+        "display_name": "OpenClaw",
+        "status": "degraded",
+        "verified_version": "2026.10.9",
+        "verified_date": "2026-11-01",
+        "findings": [
+          {
+            "id": "OW-READ-BUDGET",
+            "effect": "degraded",
+            "message": "SKILL.md reads as 21,612 characters (OpenClaw counts each CJK character as 4 or more), over the read cap for this setup: the read is refused or returns a cut prefix with a truncation notice. The cap depends on the model context (16,000 under 100K tokens, 32,000 under 200K, 64,000 above; custom providers default to 128K). Pass --context-tokens to check your setup.",
+            "fix": "Keep SKILL.md under about 15,000 characters (about 3,700 CJK characters); move detail into references/ files.",
+            "versions": "2026.9+; 2026.3.x pages the file instead",
+            "outcome": "instructions not delivered",
+            "confidence": "high"
+          },
+          {
+            "id": "OW-USER-COPY",
+            "effect": "advisory",
+            "message": "A skill also named 'agent-orch' is installed at ~/.agents/skills/agent-orch; OpenClaw uses this project copy, not that one.",
+            "fix": "Remove one copy, or give each a unique name.",
+            "confidence": "high"
+          }
+        ],
+        "catalog": {
+          "size": 1,
+          "desc_chars": 119,
+          "folder": "F:\\WorkSpace\\skill\\skills"
+        },
+        "artifact_type": "skill",
+        "source_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+        "coverage": "assessed"
+      },
+      {
+        "listed": {
+          "mode": "full",
+          "text": "EA \u5f0f\u591a\u4ee3\u7406\u8c03\u5ea6\uff08\u4ec5\u624b\u52a8\u89e6\u53d1\uff09\uff1a\u9700\u8981\u4e3b\u4f1a\u8bdd\u53ea\u4e0e\u7528\u6237\u5bf9\u8bdd\u548c\u6d3e\u5355\u3001\u7531\u5b50\u4ee3\u7406\u627f\u62c5\u62c6\u89e3/\u7b80\u62a5/\u53f0\u8d26/preflight/\u9a8c\u6536/\u6c47\u603b\u4e0e\u9879\u76ee wiki \u65f6\u624b\u52a8\u8c03\u7528\u3002\u4e3b\u4f1a\u8bdd\u4e0a\u4e0b\u6587\u4fdd\u6301\u5e72\u51c0\uff0c\u5b50\u4ee3\u7406\u5168\u65b0\u4e0a\u4e0b\u6587\u3001\u77ed\u5951\u7ea6\u56de\u62a5\uff0c\u65e0\u51b2\u7a81\u4efb\u52a1\u6eda\u52a8\u5e76\u53d1\uff08\u4e0a\u9650 5\uff09\u3002"
+        },
+        "harness": "opencode",
+        "display_name": "OpenCode",
+        "status": "degraded",
+        "verified_version": "1.19.5",
+        "verified_date": "2026-11-01",
+        "findings": [
+          {
+            "id": "OC-RELOAD",
+            "effect": "advisory",
+            "message": "Skill list and text are cached at startup; edits need a restart.",
+            "confidence": "medium"
+          },
+          {
+            "id": "OC-DMI-IGNORED",
+            "effect": "degraded",
+            "message": "disable-model-invocation is ignored: the model still sees this skill and can use it on its own.",
+            "fix": "No equivalent setting in OpenCode; don't rely on it.",
+            "confidence": "high"
+          }
+        ],
+        "catalog": {
+          "size": 1,
+          "desc_chars": 119,
+          "folder": "F:\\WorkSpace\\skill\\skills"
+        },
+        "artifact_type": "skill",
+        "source_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+        "coverage": "assessed"
+      },
+      {
+        "listed": {
+          "mode": "hidden",
+          "text": ""
+        },
+        "harness": "pi",
+        "display_name": "pi Coding Agent",
+        "status": "degraded",
+        "verified_version": "1.6.0",
+        "verified_date": "2026-11-20",
+        "findings": [
+          {
+            "id": "PI-HIDDEN",
+            "effect": "degraded",
+            "message": "Kept out of the model's skill list; only the user can load it (/skill:name).",
+            "fix": "Remove disable-model-invocation to let the model use this skill on its own.",
+            "outcome": "hidden",
+            "confidence": "high"
+          }
+        ],
+        "catalog": {
+          "size": 1,
+          "desc_chars": 119,
+          "folder": "F:\\WorkSpace\\skill\\skills"
+        },
+        "artifact_type": "skill",
+        "source_path": "F:\\WorkSpace\\skill\\skills\\agent-orch\\SKILL.md",
+        "coverage": "assessed"
+      }
+    ]
+  },
+  "benchmark_policy": {
+    "tier2_required": true,
+    "tier3_required": true
+  },
+  "publication_status": "incomplete",
+  "publication": {
+    "status": "incomplete",
+    "eligible": false,
+    "reasons": [
+      "One or more validators reported incomplete scanner evidence."
+    ],
+    "tier3": {
+      "status": "not_run",
+      "evidence_complete": false,
+      "execution_status": "not_run",
+      "verdict": "not_run",
+      "reason": "Tier 3 lacks publication-complete execution evidence."
+    }
+  },
+  "policy": {
+    "profile": "default",
+    "audience": "all",
+    "digest": "sha256:64a069b8853f7123049a675d6853ef8d8b424792bb9a2a5157a73ec312f38ed4",
+    "author_email_regex": null,
+    "severity_overrides": {
+      "SCHEMA.author_missing": "low",
+      "SCHEMA.author_without_email": "info",
+      "SCHEMA.author_format": "high",
+      "WORKFLOWS.author_format": "high",
+      "LICENSE.*": "critical"
+    },
+    "metadata_id_requirement": "ignore",
+    "source": "D:\\C-Migrate\\Users\\Administrator\\AppData\\Roaming\\uv\\tools\\skillevaluator\\Lib\\site-packages\\skillevaluator\\config\\profiles\\default.yaml"
+  },
+  "quality_config": {
+    "source": "packaged",
+    "file": null,
+    "digest": "sha256:b51cefc9c0ec676ee427f9bd04238c1b8f14c4a1169b3667fa9bdc0abc91fb9f",
+    "min_score": 70
+  },
+  "evaluated_source": null,
+  "gating": {
+    "tiers": {
+      "1": {
+        "blocking": true,
+        "validators": [
+          "Schema & Repository Governance",
+          "Semantic Version Validation",
+          "Security Scan",
+          "PII Scan",
+          "License Compliance",
+          "Code Risk Analysis",
+          "Secrets Detection",
+          "Code Integrity & Hygiene",
+          "Dependency Vulnerability Audit",
+          "Unicode Smuggling Detection",
+          "QUALITY",
+          "SCRIPT_LINT",
+          "Harness Compatibility"
+        ],
+        "validator_policies": [
+          {
+            "validator": "Schema & Repository Governance",
+            "blocking": true
+          },
+          {
+            "validator": "Semantic Version Validation",
+            "blocking": true
+          },
+          {
+            "validator": "Security Scan",
+            "blocking": true
+          },
+          {
+            "validator": "PII Scan",
+            "blocking": true
+          },
+          {
+            "validator": "License Compliance",
+            "blocking": true
+          },
+          {
+            "validator": "Code Risk Analysis",
+            "blocking": true
+          },
+          {
+            "validator": "Secrets Detection",
+            "blocking": true
+          },
+          {
+            "validator": "Code Integrity & Hygiene",
+            "blocking": true
+          },
+          {
+            "validator": "Dependency Vulnerability Audit",
+            "blocking": true
+          },
+          {
+            "validator": "Unicode Smuggling Detection",
+            "blocking": true
+          },
+          {
+            "validator": "QUALITY",
+            "blocking": true
+          },
+          {
+            "validator": "SCRIPT_LINT",
+            "blocking": true
+          },
+          {
+            "validator": "Harness Compatibility",
+            "blocking": true
+          }
+        ]
+      }
+    }
+  },
+  "workflow": {
+    "tier": 1,
+    "stages": {
+      "validation": {
+        "status": "incomplete"
+      },
+      "llm": {
+        "status": "skipped",
+        "reason": "LLM checks disabled by --no-llm."
+      }
+    }
+  },
+  "quality_summary": [
+    {
+      "overall_score": 96.2,
+      "grade": "A",
+      "skill_type": "script-based",
+      "skill_name": "agent-orch",
+      "dimensions": {
+        "correctness": {
+          "score": 100.0,
+          "weight": 0.35,
+          "issues_count": 0,
+          "issues": []
+        },
+        "discoverability": {
+          "score": 85.0,
+          "weight": 0.25,
+          "issues_count": 2,
+          "issues": [
+            {
+              "severity": "info",
+              "message": "Description doesn't mention WHEN to use this skill",
+              "suggestion": "Add trigger context: 'Use for...', 'When you need to...'",
+              "deduction": 10
+            },
+            {
+              "severity": "info",
+              "message": "Broad description without negative triggers may cause over-triggering",
+              "suggestion": "Add boundary phrases like 'Do NOT use for...'",
+              "deduction": 5
+            }
+          ]
+        },
+        "reliability": {
+          "score": 100.0,
+          "weight": 0.25,
+          "issues_count": 0,
+          "issues": []
+        },
+        "efficiency": {
+          "score": 100.0,
+          "weight": 0.15,
+          "issues_count": 0,
+          "issues": []
+        }
+      },
+      "metrics": {
+        "total_tokens": 2439,
+        "estimated_tokens": 2439,
+        "estimate_method": "characters/4",
+        "recommended_max_tokens": 5000,
+        "frontmatter_tokens": 75,
+        "instructions_tokens": 2361,
+        "script_count": 1,
+        "has_examples": true,
+        "has_error_handling": true,
+        "has_frontmatter": true,
+        "has_instructions": false,
+        "has_scripts": true,
+        "has_lib_module": false
+      }
+    }
+  ],
+  "generated_at": "2026-12-25T06:13:16.198367+00:00"
+}
